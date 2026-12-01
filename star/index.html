@@ -88,7 +88,7 @@
         section.block { margin-top:48px; }
         footer { margin-top:56px; border-top:1px solid var(--border); padding:26px 0; font-size:13px; color:var(--dim); }
         footer .wrap { display:flex; flex-wrap:wrap; gap:10px 18px; justify-content:space-between; }
-        footer nav { display:flex; gap:16px; } footer a:hover { color:var(--head); }
+        footer nav { display:flex; flex-wrap:wrap; gap:8px 16px; min-width:0; } footer a:hover { color:var(--head); }
         .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); opacity:0; background:var(--card); color:var(--head); border:1px solid var(--em-strong); padding:10px 16px; border-radius:12px; font-size:14px; transition:.25s; pointer-events:none; z-index:50; max-width:90vw; text-align:center; }
         .toast.show { opacity:1; transform:translate(-50%,0); }
         .toolcard { padding:20px; }
@@ -207,6 +207,10 @@
         .row2 > *, .row3 > * { min-width:0; }
         input[type=date] { min-width:0; max-width:100%; }
         @media (max-width:640px) { #severance .row2, #dday .form .row2 { grid-template-columns:1fr; } }
+        label.f { grid-template-columns:minmax(0,1fr); min-width:0; }
+        input[type=date] { -webkit-appearance:none; appearance:none; display:block; width:100%; text-align:left; }
+        input[type=date]::-webkit-date-and-time-value { text-align:left; }
+        html.dark input[type=date] { color-scheme:dark; } html.light input[type=date] { color-scheme:light; }
         .tools.t3 { grid-template-columns:repeat(3,1fr); }
         .days { display:inline-grid; grid-template-columns:1fr 1fr; gap:6px; padding:5px; border-radius:12px; background:var(--well); border:1px solid var(--border); }
         .days button { border:0; background:transparent; color:var(--muted); font:700 14px Inter,'Apple SD Gothic Neo',sans-serif; padding:8px 22px; border-radius:9px; cursor:pointer; }
@@ -241,6 +245,28 @@
         .fc li { font-size:13px; color:var(--muted); line-height:1.55; display:grid; grid-template-columns:38px 1fr; } .fc li b { color:var(--em); font-weight:700; }
         .fc-l { display:flex; gap:14px; font-size:12.5px; color:var(--muted); border-top:1px dashed var(--border); padding-top:10px; } .fc-l b { color:var(--head); }
         @media (max-width:640px) { .fgrid { grid-template-columns:1fr; } .days button { padding:8px 18px; } .lucky b { font-size:13px; } }
+        label.f { grid-template-columns:minmax(0,1fr); min-width:0; }
+        input[type=date] { -webkit-appearance:none; appearance:none; display:block; width:100%; min-width:0; max-width:100%; text-align:left; }
+        input[type=date]::-webkit-date-and-time-value { text-align:left; }
+        html.dark input[type=date] { color-scheme:dark; } html.light input[type=date] { color-scheme:light; }
+        .lform { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:14px; align-items:end; }
+        .lform .f > span { font-size:13px; font-weight:600; color:var(--muted); }
+        .lform .f { display:grid; gap:6px; min-width:0; }
+        .lform .days { display:grid; width:100%; height:48px; }
+        .lform .days button { padding:0; }
+        .lmeta { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; margin:12px 0 16px; }
+        .lmeta .day-label { margin:0; }
+        .sum { display:grid; grid-template-columns:minmax(0,1fr) 230px; gap:18px; align-items:start; }
+        .sum-main { display:grid; gap:6px; min-width:0; }
+        .sum-main .lbl { font-size:13px; font-weight:700; color:var(--em); display:flex; align-items:center; gap:8px; }
+        .sum-side { margin:0; display:grid; gap:8px; }
+        .sum-side div { padding:11px 13px; border-radius:12px; background:var(--card); border:1px solid var(--border); }
+        .sum-side dt { font-size:11.5px; color:var(--dim); }
+        .sum-side dd { margin:3px 0 0; font-weight:700; color:var(--head); font-size:14px; line-height:1.45; word-break:keep-all; }
+        #today .domains { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        #today .result { gap:16px; }
+        @media (max-width:760px) { .lform { grid-template-columns:minmax(0,1fr); } .sum { grid-template-columns:minmax(0,1fr); } .sum-side { grid-template-columns:1fr 1fr; } #today .domains { grid-template-columns:minmax(0,1fr); } }
+        @media (max-width:400px) { .sum-side { grid-template-columns:minmax(0,1fr); } .lmeta { flex-direction:column; align-items:flex-start; } }
     </style>
 </head>
 <body data-tool="star">
@@ -299,6 +325,6 @@
             <nav><a href="https://zappying.com/">ZAPPYING</a><a href="https://ip.zappying.com/">ZAP IP</a><a href="https://qr.zappying.com/">ZAP QR</a><a href="https://photo.zappying.com/">ZAP PHOTO</a><a href="https://calc.zappying.com/">ZAP CALC</a><a href="https://zappying.com/privacy-ko.html">개인정보처리방침</a></nav>
         </div>
     </footer>
-    <script src="../luck.js?v=1"></script>
+    <script src="../luck.js?v=2"></script>
 </body>
 </html>
