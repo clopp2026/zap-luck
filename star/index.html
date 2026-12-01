@@ -8,6 +8,9 @@
     <title>별자리 운세 오늘 - 12별자리 무료 운세 | ZAP LUCK</title>
     <meta name="description" content="양자리부터 물고기자리까지 12별자리 오늘의 운세. 그날 달의 실제 위치와 내 별자리의 각도로 보는 무료 별자리 운세, ZAP LUCK.">
     <link rel="canonical" href="https://luck.zappying.com/star/">
+    <link rel="alternate" hreflang="ko" href="https://luck.zappying.com/star/">
+    <link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/star/">
+    <link rel="alternate" hreflang="x-default" href="https://luck.zappying.com/en/star/">
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="../apple-touch-icon.png">
     <meta name="theme-color" content="#090d16">
@@ -154,6 +157,8 @@
         .drop.compact .sub, .drop.compact .private { display:none; }
         .item.new { animation:pop .6s ease; }
         @keyframes pop { 0% { background:color-mix(in srgb, var(--em) 25%, var(--well)); } 100% { background:var(--well); } }
+        .logo-tag { display:none; margin-left:2px; padding:3px 10px; border-radius:999px; font:500 11.5px 'JetBrains Mono',monospace; letter-spacing:0; color:var(--em); background:color-mix(in srgb, var(--em) 10%, transparent); border:1px solid color-mix(in srgb, var(--em) 25%, transparent); }
+        @media (min-width:760px) { .logo-tag { display:inline-block; } }
         .tools.t4 { grid-template-columns:repeat(4,1fr); }
         .calcgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px; align-items:start; }
         .form { display:grid; gap:14px; }
@@ -274,8 +279,9 @@
 <body data-tool="star">
     <header>
         <div class="wrap">
-            <a class="logo" href="../"><span class="logo-mark"><i class="fa-solid fa-clover"></i></span><span>ZAP <b>LUCK</b></span></a>
+            <a class="logo" href="../"><span class="logo-mark"><i class="fa-solid fa-clover"></i></span><span>ZAP <b>LUCK</b></span><span class="logo-tag">오늘의 운세 / 띠 / 별자리</span></a>
             <div class="actions">
+                <div class="lang"><span class="on">KO</span><a href="../en/star/" hreflang="en">EN</a></div>
                 <a class="icon-btn" href="https://zappying.com/" title="ZAPPYING 홈" aria-label="ZAPPYING 홈"><i class="fa-solid fa-house"></i></a>
                 <button class="icon-btn" onclick="toggleTheme()" title="라이트 / 다크 모드 전환" aria-label="라이트 / 다크 모드 전환"><i id="theme-icon" class="fa-solid fa-sun"></i></button>
             </div>
@@ -288,14 +294,14 @@
         <section class="hero">
             <span class="badge">달의 위치 기반 · 매일 업데이트</span>
             <h1>별자리 운세, <span>번쩍 확인.</span></h1>
-            <p class="lead"><span class="nw">오늘 달이 어느 별자리에 있는지</span> <span class="nw">계산해서 내 별자리와의 각도로</span> <span class="nw">하루의 흐름을 알려 드려요.</span></p>
+            <p class="lead"><span class="nw">오늘 달이 어디 놀러 갔는지</span> <span class="nw">계산해서 내 별자리와의 궁합으로</span> <span class="nw">하루를 점쳐 봐요.</span></p>
         </section>
 
         <section class="card toolcard" aria-label="ZAP LUCK">
-            <nav class="tools t3"><a class="tl" href="../"><i class="fa-solid fa-sun"></i>오늘의 운세</a><a class="tl" href="../tti/"><i class="fa-solid fa-paw"></i>띠별 운세</a><a class="tl on" href="../star/"><i class="fa-solid fa-star"></i>별자리 운세</a></nav>
+            <nav class="tools t3"><a class="tl" href=".././"><i class="fa-solid fa-sun"></i>오늘의 운세</a><a class="tl" href="../tti/"><i class="fa-solid fa-paw"></i>띠별 운세</a><a class="tl on" href="../star/"><i class="fa-solid fa-star"></i>별자리 운세</a></nav>
             <div class="dayrow"><div class="days"><button class="on" data-off="0">오늘</button><button data-off="1">내일</button></div><p class="day-label" id="day-label"></p><p class="moon"><i class="fa-solid fa-moon"></i><span id="moon"></span></p></div>
             <div class="fgrid" id="grid"></div>
-            <p class="disclaimer"><i class="fa-solid fa-circle-info"></i>재미로 보는 운세예요. 중요한 결정의 근거로 삼지 마세요.</p>
+            <p class="disclaimer"><i class="fa-solid fa-circle-info"></i>재미로 보는 운세예요. 진지하게 믿기보다 하루의 양념 정도로 즐겨 주세요.</p>
         </section>
 
         <div class="ad"><span>IN-CONTENT AD</span><span>Responsive Unit</span></div>
@@ -327,6 +333,6 @@
             <nav><a href="https://zappying.com/">ZAPPYING</a><a href="https://ip.zappying.com/">ZAP IP</a><a href="https://qr.zappying.com/">ZAP QR</a><a href="https://photo.zappying.com/">ZAP PHOTO</a><a href="https://calc.zappying.com/">ZAP CALC</a><a href="https://zappying.com/privacy-ko.html">개인정보처리방침</a></nav>
         </div>
     </footer>
-    <script src="../luck.js?v=2"></script>
+    <script src="../luck.js?v=3"></script>
 </body>
 </html>
