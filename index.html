@@ -241,6 +241,28 @@
         .fc li { font-size:13px; color:var(--muted); line-height:1.55; display:grid; grid-template-columns:38px 1fr; } .fc li b { color:var(--em); font-weight:700; }
         .fc-l { display:flex; gap:14px; font-size:12.5px; color:var(--muted); border-top:1px dashed var(--border); padding-top:10px; } .fc-l b { color:var(--head); }
         @media (max-width:640px) { .fgrid { grid-template-columns:1fr; } .days button { padding:8px 18px; } .lucky b { font-size:13px; } }
+        label.f { grid-template-columns:minmax(0,1fr); min-width:0; }
+        input[type=date] { -webkit-appearance:none; appearance:none; display:block; width:100%; min-width:0; max-width:100%; text-align:left; }
+        input[type=date]::-webkit-date-and-time-value { text-align:left; }
+        html.dark input[type=date] { color-scheme:dark; } html.light input[type=date] { color-scheme:light; }
+        .lform { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:14px; align-items:end; }
+        .lform .f > span { font-size:13px; font-weight:600; color:var(--muted); }
+        .lform .f { display:grid; gap:6px; min-width:0; }
+        .lform .days { display:grid; width:100%; height:48px; }
+        .lform .days button { padding:0; }
+        .lmeta { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; margin:12px 0 16px; }
+        .lmeta .day-label { margin:0; }
+        .sum { display:grid; grid-template-columns:minmax(0,1fr) 230px; gap:18px; align-items:start; }
+        .sum-main { display:grid; gap:6px; min-width:0; }
+        .sum-main .lbl { font-size:13px; font-weight:700; color:var(--em); display:flex; align-items:center; gap:8px; }
+        .sum-side { margin:0; display:grid; gap:8px; }
+        .sum-side div { padding:11px 13px; border-radius:12px; background:var(--card); border:1px solid var(--border); }
+        .sum-side dt { font-size:11.5px; color:var(--dim); }
+        .sum-side dd { margin:3px 0 0; font-weight:700; color:var(--head); font-size:14px; line-height:1.45; word-break:keep-all; }
+        #today .domains { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        #today .result { gap:16px; }
+        @media (max-width:760px) { .lform { grid-template-columns:minmax(0,1fr); } .sum { grid-template-columns:minmax(0,1fr); } .sum-side { grid-template-columns:1fr 1fr; } #today .domains { grid-template-columns:minmax(0,1fr); } }
+        @media (max-width:400px) { .sum-side { grid-template-columns:minmax(0,1fr); } .lmeta { flex-direction:column; align-items:flex-start; } }
     </style>
 </head>
 <body data-tool="today">
@@ -265,16 +287,27 @@
 
         <section class="card toolcard" aria-label="ZAP LUCK">
             <nav class="tools t3"><a class="tl on" href=""><i class="fa-solid fa-sun"></i>오늘의 운세</a><a class="tl" href="tti/"><i class="fa-solid fa-paw"></i>띠별 운세</a><a class="tl" href="star/"><i class="fa-solid fa-star"></i>별자리 운세</a></nav>
-            <div class="calcgrid" id="today">
-                <div class="form">
+            <div id="today">
+                <div class="lform">
                     <label class="f">생년월일 (양력)<input type="date" id="l-birth" min="1920-01-01" max="2026-12-31"></label>
+                    <div class="f"><span>날짜</span><div class="days"><button class="on" data-off="0">오늘</button><button data-off="1">내일</button></div></div>
+                </div>
+                <div class="lmeta">
                     <label class="check"><input type="checkbox" id="l-keep"> 이 기기에 기억하기 (서버 저장 없음)</label>
-                    <div class="days"><button class="on" data-off="0">오늘</button><button data-off="1">내일</button></div><p class="day-label" id="day-label"></p>
-                    <div class="ilju"><span>내 일주</span><b id="l-ilju">-</b><span>오늘의 십성</span><b id="l-ss">-</b></div>
+                    <p class="day-label" id="day-label"></p>
                 </div>
                 <div class="result empty" id="l-out">
-                    <div class="big"><span class="lbl">총운 <span class="st" id="l-score"></span></span><strong class="headline" id="l-head">생년월일을 넣어 주세요</strong></div>
-                    <p class="body" id="l-total"></p>
+                    <div class="sum">
+                        <div class="sum-main">
+                            <span class="lbl">총운 <span class="st" id="l-score"></span></span>
+                            <strong class="headline" id="l-head">생년월일을 넣어 주세요</strong>
+                            <p class="body" id="l-total"></p>
+                        </div>
+                        <dl class="sum-side">
+                            <div><dt>내 일주</dt><dd id="l-ilju">-</dd></div>
+                            <div><dt>오늘의 십성</dt><dd id="l-ss">-</dd></div>
+                        </dl>
+                    </div>
                     <p class="warn soft" id="l-note" hidden></p>
                     <div class="domains" id="l-domains"></div>
                     <div class="lucky" id="l-lucky"></div>
@@ -314,6 +347,6 @@
             <nav><a href="https://zappying.com/">ZAPPYING</a><a href="https://ip.zappying.com/">ZAP IP</a><a href="https://qr.zappying.com/">ZAP QR</a><a href="https://photo.zappying.com/">ZAP PHOTO</a><a href="https://calc.zappying.com/">ZAP CALC</a><a href="https://zappying.com/privacy-ko.html">개인정보처리방침</a></nav>
         </div>
     </footer>
-    <script src="luck.js?v=1"></script>
+    <script src="luck.js?v=2"></script>
 </body>
 </html>
