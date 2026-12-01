@@ -267,6 +267,8 @@
         #today .result { gap:16px; }
         @media (max-width:760px) { .lform { grid-template-columns:minmax(0,1fr); } .sum { grid-template-columns:minmax(0,1fr); } .sum-side { grid-template-columns:1fr 1fr; } #today .domains { grid-template-columns:minmax(0,1fr); } }
         @media (max-width:400px) { .sum-side { grid-template-columns:minmax(0,1fr); } .lmeta { flex-direction:column; align-items:flex-start; } }
+        .fgrid { grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); } .fc, .fc-h, .fc-h > * { min-width:0; } .fc-h { grid-template-columns:auto minmax(0,1fr) auto; } .fc li { grid-template-columns:38px minmax(0,1fr); }
+        @media (max-width:360px) { .fc { padding:14px; } .fc-ic { width:38px; height:38px; font-size:24px; } .fc-h { gap:8px; } .fc .st.big { font-size:13px; } }
     </style>
 </head>
 <body data-tool="tti">
