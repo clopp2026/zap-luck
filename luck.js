@@ -288,6 +288,162 @@
     }
 
 
+    /* ---------- 욕쟁이 할매 점집 멘트 ---------- */
+    KO.SS = {
+        비견: { key: '', head: ['고집 피우다 혼자 다 뒤집어쓰는 날이다', '니 잘난 맛에 사는 날, 적당히 해라'],
+            total: ['오늘은 너랑 똑같이 생겨 먹은 놈들이 자꾸 앞을 가로막는다. 같은 편이면 든든하고 라이벌이면 피곤하다. 남 진도 쳐다보지 말고 니 할 일이나 해라, 이 화상아.', '도와줄 사람 기다리다간 해 다 진다. 먼저 움직이는 놈이 이기는 날이야. 근데 말투까지 뻣뻣하게 굴면 "쟤 오늘 왜 저래" 소리 듣는다, 알겄냐?'],
+            money: ['들어온 만큼 새는 구멍도 같이 생긴다. 친구가 "잠깐만 빌려줘" 하면 귀 막아라.', '더치페이 해라. 니가 다 내면 호구 소리 듣는다.'],
+            love: ['연애보다 친구 같은 대화가 먹힌다. 각자 시간 좀 존중해 줘라.', '밀당하지 말고 솔직하게 말해. 근데 고집 대결은 하지 마라, 둘 다 진다.'],
+            work: ['혼자 다 하려다 야근각이다. 나눌 건 나눠라, 욕심부리지 말고.', '같은 목표 가진 놈이랑 손잡으면 두 배 빠르다. 공은 나눠야 커진다.'],
+            health: ['어깨에 곰 한 마리 올라탔다. 스트레칭 좀 해라.', '"내가 다 할게" 하다가 방전된다. 일찍 자라.'],
+            tip: ['남이랑 비교하지 마라. 그게 오늘 니 숙제다.', '"나는 나, 쟤는 쟤" 열 번 외워라.'] },
+        겁재: { key: '', head: ['지갑 털리는 날이다, 정신 똑바로 차려라', '욕심부리면 쪽박 찬다, 오늘은 가만히 있어'],
+            total: ['아이고 이것아, 오늘은 남의 떡이 피자만 하게 보이는 날이다. 충동적으로 질렀다가는 그대로 손해야. 한 박자 쉬는 놈이 이기는 날이다.', '부탁이니 지출이니 우르르 몰려온다. 거절하는 거 미안해하지 마라, 그게 니 살 길이다. "아, 그건 좀…" 연습이나 해라.'],
+            money: ['장바구니 결제 버튼 누르지 마라. 보증, 돈 빌려주기 절대 금지다.', '"이건 투자야" 소리가 나오면 일단 자고 일어나서 다시 생각해라.'],
+            love: ['남이랑 비교하다 서운함 터진다. 말하기 전에 열까지 세라.', '질투 나도 SNS 염탐하지 마라. 니 속만 탄다.'],
+            work: ['니 몫 누가 슬쩍 가져간다. 메일이고 기록이고 다 남겨 둬라.', '경쟁 붙으면 이기려고 무리하지 마. 오늘은 지키기만 해도 잘한 거다.'],
+            health: ['과식, 과음하면 내일 아침에 후회한다. 적당히 해라.', '승부욕에 몸 상한다. 무리하지 마라.'],
+            tip: ['오늘은 지갑을 집에 두고 나가라.', '"다음에" 한마디가 니 돈 지켜 준다.'] },
+        식신: { key: '', head: ['먹을 복 터진 날이다, 많이 먹어라', '오늘은 니가 뭘 해도 예쁨받는다'],
+            total: ['오냐, 오늘은 좋은 날이다. 맛있는 거 생기고 사람들이 니 말에 웃어 준다. 하고 싶은 거 하나 시작해 봐라, 술술 풀린다.', '마음이 넉넉해지는 날이라 베풀면 몇 배로 돌아온다. 근데 기분 좋다고 혀 놀리다 실수하지는 마라.'],
+            money: ['니 재주로 버는 돈이 들어온다. 부업이나 용돈벌이 운이 좋다.', '맛집 가도 된다. 오늘 쓰는 돈은 아깝지 않다.'],
+            love: ['같이 밥 먹자고 해라. 오늘은 밥 한 끼가 고백보다 낫다.', '애교 부리면 먹힌다. 부끄러워하지 마라.'],
+            work: ['아이디어가 술술 나온다. 메모해 둬라, 까먹지 말고.', '니 말 한마디에 분위기 산다. 회의 때 입 다물고 있지 마라.'],
+            health: ['컨디션 좋다. 근데 많이 먹고 바로 눕지는 마라.', '몸이 가볍다. 산책 한 바퀴 돌아라.'],
+            tip: ['맛있는 거 먹고 사진 한 장 남겨라.', '오늘 기분 좋은 거, 남한테도 좀 나눠라.'] },
+        상관: { key: '', head: ['입이 화근이다, 오늘은 말 아껴라', '바른말하다 미운털 박히는 날이다'],
+            total: ['오늘은 니 입이 칼이다, 이것아. 맞는 말이라도 할 때 안 할 때 가려라. 윗사람한테 대들면 니만 손해다.', '머리는 팽팽 잘 돌아가는데 성질이 급하다. 재주 부리는 건 좋은데 잘난 척은 하지 마라. 미움받는다.'],
+            money: ['기분대로 쓰면 한 방에 나간다. 계획 없이 지르지 마라.', '니 재주로 돈 벌 기회는 있다. 근데 계약서는 꼼꼼히 봐라.'],
+            love: ['툭 던진 말에 상대가 상처받는다. 농담도 가려 해라.', '잔소리하지 마라. 오늘은 들어주기만 해도 반은 먹고 들어간다.'],
+            work: ['윗사람 말에 토 달지 마라. 오늘은 고개 끄덕이는 게 이기는 거다.', '창의력은 최고다. 아이디어는 내되 남 탓은 하지 마라.'],
+            health: ['목이랑 입 조심해라. 말 많이 하면 목 쉰다.', '신경이 곤두서서 잠 못 잔다. 커피 줄여라.'],
+            tip: ['하고 싶은 말은 한 번 삼키고 내일 해라.', '오늘은 맞는 말보다 착한 말 해라.'] },
+        편재: { key: '', head: ['뜻밖의 돈 냄새가 난다, 근데 간 보지 마라', '판 크게 벌리기 좋은 날이다'],
+            total: ['오호, 오늘은 돈 냄새가 난다. 뜻밖의 기회가 굴러들어 온다. 근데 한 방에 다 걸지는 마라, 할매가 경고했다.', '사람 만나는 데서 복이 온다. 밖으로 나가서 돌아다녀라. 집에만 처박혀 있으면 굴러온 복도 문 앞에서 돌아간다.'],
+            money: ['공돈 들어올 운이다. 근데 들어오자마자 쓰지는 마라.', '작은 투자는 괜찮다. 영끌은 하지 마라, 이 화상아.'],
+            love: ['새로운 사람 만날 운이다. 소개팅 들어오면 거절하지 마라.', '오늘 니 매력 터진다. 근데 여기저기 흘리지는 마라.'],
+            work: ['영업이나 협상은 오늘 해라. 말이 잘 먹힌다.', '큰 판 벌리기 좋다. 근데 뒷수습은 미리 생각해 둬라.'],
+            health: ['바쁘게 돌아다니다 지친다. 물 자주 마셔라.', '체력은 괜찮다. 근데 술자리는 1차에서 끊어라.'],
+            tip: ['복권 한 장 사 봐라, 재미로만.', '오늘 만난 사람 연락처는 꼭 저장해 둬라.'] },
+        정재: { key: '', head: ['차곡차곡 모이는 날이다, 성실한 게 이긴다', '꼼수 부리지 마라, 정직하게 하면 복 온다'],
+            total: ['오늘은 요란한 대박은 없어도 한 만큼 딱딱 들어오는 날이다. 성실하게 하던 거 하면 된다. 그게 제일 무섭다.', '돈 관리, 정리정돈 하기 딱 좋다. 미뤄 둔 가계부나 서류 정리해라. 깔끔한 놈한테 복이 붙는다.'],
+            money: ['월급이든 용돈이든 들어올 게 제때 들어온다. 적금 하나 들어라.', '아껴 쓰면 남는다. 오늘은 짠돌이가 이긴다.'],
+            love: ['안정적이고 편안하다. 오래 만날 사람한테 잘해라.', '화려한 이벤트보다 꾸준한 연락이 먹힌다.'],
+            work: ['맡은 일 꼼꼼히 하면 인정받는다. 마감은 꼭 지켜라.', '숫자, 서류 다루는 일은 오늘 해라. 실수 없이 잘 된다.'],
+            health: ['규칙적으로 먹고 자라. 그게 보약이다.', '무난하다. 근데 앉아만 있지 말고 좀 걸어라.'],
+            tip: ['오늘 쓴 돈 적어 봐라. 깜짝 놀란다.', '책상 위부터 치워라. 운이 들어올 자리가 생긴다.'] },
+        편관: { key: '', head: ['보스전 진입이다, 버티면 레벨업한다', '오늘은 몸 사려라, 여기저기서 두들겨 맞는다'],
+            total: ['아이고, 오늘은 좀 고되다. 책임이랑 압박이 한꺼번에 밀려온다. 근데 하나씩 깨면 실력 인정받는 날이 된다. 정면으로 들이받지만 마라.', '윗사람이고 일이고 다 니 편이 아니다. 오늘은 납작 엎드려 있어라. 버티는 놈이 이기는 거다, 알겄냐?'],
+            money: ['갑자기 돈 나갈 일 생긴다. 과태료, 수수료 조심해라.', '큰돈 결정은 오늘 하지 마라. 하루만 참아라.'],
+            love: ['말 한마디에 싸움 난다. 오늘은 그냥 져 줘라.', '예민해서 상대가 눈치 본다. 짜증 내지 마라.'],
+            work: ['압박 들어온다. 우선순위부터 정하고 하나씩 해라.', '실수하면 크게 혼난다. 두 번 세 번 확인해라.'],
+            health: ['스트레스로 몸이 뻣뻣하다. 운전할 때 특히 조심해라.', '무리하면 탈 난다. 오늘은 일찍 들어가서 자라.'],
+            tip: ['오늘은 빨리보다 안전하게 가라.', '화나면 물 한 잔 마시고 세 번 숨 쉬어라.'] },
+        정관: { key: '', head: ['니 실력 인정받는 날이다, 어깨 펴라', '반듯하게 하면 감투 쓴다'],
+            total: ['오늘은 니가 한 거 다 알아준다. 윗사람 눈에 띄고 칭찬받을 일 생긴다. 근데 칭찬받았다고 우쭐대지는 마라.', '규칙 지키고 예의 바르게 하면 다 잘 풀린다. 면접, 발표, 중요한 약속 있으면 오늘 잡아라.'],
+            money: ['정당하게 버는 돈이 들어온다. 보너스 운도 있다.', '큰 지출은 계획대로만 해라. 그럼 문제없다.'],
+            love: ['진지한 얘기 꺼내기 좋다. 부모님 인사도 괜찮다.', '믿음직한 모습에 상대가 반한다. 약속 시간 꼭 지켜라.'],
+            work: ['승진, 평가 운이 좋다. 결과물 자신 있게 내밀어라.', '책임 맡겨지면 받아라. 니 그릇 커지는 날이다.'],
+            health: ['컨디션 괜찮다. 바른 자세로 앉아라.', '생활 리듬 지키면 몸이 좋아한다.'],
+            tip: ['옷 깔끔하게 입고 나가라. 사람들이 다르게 본다.', '오늘은 약속 5분 먼저 가라.'] },
+        편인: { key: '', head: ['괜히 꿀꿀한 날이다, 혼자 좀 있어라', '촉은 기가 막힌데 게을러지는 날이다'],
+            total: ['오늘은 이유 없이 기분이 가라앉는다. 사람 많은 데 가면 더 피곤하다. 혼자 조용히 생각 정리하는 게 낫다.', '감이 기가 막힌 날이다. 근데 머리로만 생각하고 몸은 안 움직인다, 이 게으름뱅이야. 생각났으면 하나라도 해라.'],
+            money: ['돈 계획이 자꾸 바뀐다. 오늘은 큰 결정 하지 마라.', '충동구매 조심해라. 기분 풀려고 사는 건 다 후회한다.'],
+            love: ['혼자 있고 싶어진다. 연락 늦어도 서운해하지 마라.', '속마음 말 안 하면 상대는 모른다. 한마디라도 해라.'],
+            work: ['공부, 연구, 기획은 잘된다. 사람 상대하는 일은 미뤄라.', '아이디어는 좋은데 마무리가 약하다. 끝까지 해라.'],
+            health: ['잠이 보약이다. 오늘은 일찍 자라.', '기운이 축 처진다. 햇볕 좀 쬐어라.'],
+            tip: ['오늘은 핸드폰 좀 내려놓고 멍 때려라.', '떠오른 생각은 바로 적어 둬라.'] },
+        정인: { key: '', head: ['귀인이 붙는 날이다, 넙죽 받아라', '오늘은 대박이다, 이놈아'],
+            total: ['오냐오냐, 오늘은 진짜 좋은 날이다. 여기저기서 도와주는 손길이 들어온다. 막혔던 일이 누구 한마디로 뻥 뚫린다. 고맙다는 말 아끼지 마라.', '마음이 편하고 뭘 배워도 머리에 쏙쏙 들어온다. 문서, 계약 운도 좋다. 미뤄 둔 거 오늘 해치워라.'],
+            money: ['지원금, 환급, 혜택처럼 받는 돈 운이 있다. 중요한 서류는 오늘 서명해라.', '쿠폰, 포인트, 경품 같은 소소한 득템 운이다.'],
+            love: ['따뜻한 마음이 잘 전해진다. 지인 소개 들어오면 만나 봐라.', '오늘은 사랑받는 날이다. 고맙다고 표현해라.'],
+            work: ['윗사람 도움으로 일이 쉽게 풀린다. 모르면 바로 물어봐라.', '오늘 받은 조언 하나가 한 달 고생을 줄여 준다. 귀담아들어라.'],
+            health: ['몸도 마음도 편하다. 푹 쉬면 회복 빠르다.', '따뜻한 차 한 잔이 보약이다.'],
+            tip: ['도와준 사람한테 고맙다고 꼭 말해라.', '오늘 배운 거 하나만 적어 둬라.'] }
+    };
+    KO.notes = {
+        chung: '오늘은 니 일진이랑 정면으로 부딪히는 날이다. 계획이 갑자기 뒤집히고 움직일 일이 생긴다. 일정 사이사이에 여유 좀 끼워 둬라, 안 그러면 꼬인다.',
+        hap: '오늘 기운이랑 니가 착 붙는다. 사람 일이 지퍼처럼 맞물리는 날이니까 부탁할 거 있으면 오늘 해라.',
+        samhap: '오늘은 여럿이 뭉치면 힘이 난다. 혼자 끙끙대지 말고 같이 해라.'
+    };
+    ENG.SS = {
+        비견: { key: '', head: ['Stubborn day. Don\'t carry it all alone, kiddo', 'You think you\'re hot stuff today. Tone it down'],
+            total: ['People just like you keep getting in your way today. On your side they\'re great, as rivals they\'re exhausting. Stop peeking at everyone else\'s homework and do your own.', 'Wait for help and the sun will set. Whoever moves first wins today. But if your tone gets stiff too, people will ask what\'s wrong with you.'],
+            money: ['Money comes in and leaks right back out. If a friend says "just lend me a bit", play deaf.', 'Split the bill. Paying for everyone makes you the sucker.'],
+            love: ['Talk like best friends, not lovers. Give each other some space.', 'No mind games, just be honest. And skip the stubbornness contest; you both lose.'],
+            work: ['Try to do it all and you\'ll be there till midnight. Share the load.', 'Team up with someone on the same goal and you go twice as fast.'],
+            health: ['Feels like a bear is sitting on your shoulders. Stretch, dear.', 'Saying "I\'ll handle it" all day will drain you. Bed early.'],
+            tip: ['No comparing yourself to others. That\'s your homework.', 'Repeat after Granny: "I am me, they are them."'] },
+        겁재: { key: '', head: ['Your wallet is in danger. Wake up!', 'Get greedy and you lose it all. Sit still today'],
+            total: ['Oh, honey. Everyone else\'s cake looks like a whole pizza today. Buy on impulse and it\'s a straight loss. Whoever waits a beat wins.', 'Favors and bills come in a stampede. Don\'t feel bad saying no; it\'s how you survive. Practice "uh, maybe not."'],
+            money: ['Hands off the checkout button. No co-signing, no lending money. Period.', 'If you hear yourself say "it\'s an investment", sleep on it first.'],
+            love: ['Comparing yourself makes you sulk. Count to ten before you talk.', 'Jealous? Don\'t stalk their socials. You\'ll only burn yourself.'],
+            work: ['Someone may sneak off with your credit. Keep emails and records.', 'In a competition, don\'t overdo it. Just holding your ground is a win today.'],
+            health: ['Overeat or overdrink and tomorrow-you will regret it.', 'Your competitive streak can hurt your body. Easy does it.'],
+            tip: ['Leave your wallet at home today.', '"Maybe next time" is the phrase that saves your money.'] },
+        식신: { key: '', head: ['Food luck is pouring in. Eat up!', 'Whatever you do today, people love it'],
+            total: ['Oh, now this is a good day. Tasty things show up and people laugh at your jokes. Start something you\'ve wanted to do; it\'ll glide.', 'You feel generous, and whatever you give comes back multiplied. Just don\'t let your happy mouth run too far.'],
+            money: ['Money from your own skills comes in. Side gigs look good.', 'Go to that restaurant. Money spent today is money well spent.'],
+            love: ['Ask them to grab a meal. Today a dinner beats a confession.', 'Be cute. It works today, so don\'t be shy.'],
+            work: ['Ideas keep flowing. Write them down before you forget.', 'One line from you lifts the room. Don\'t sit silent in meetings.'],
+            health: ['Feeling great. Just don\'t lie down right after a big meal.', 'You feel light. Take a walk around the block.'],
+            tip: ['Eat something delicious and snap a photo.', 'Share a bit of that good mood with others.'] },
+        상관: { key: '', head: ['Your mouth is the problem today. Zip it', 'Speak the truth and make enemies today'],
+            total: ['Your tongue is a knife today, sweetie. Even if you\'re right, pick your moment. Talk back to the boss and you\'re the one who pays.', 'Your brain is quick but your temper is quicker. Show your talent, not your ego, or people will resent you.'],
+            money: ['Spend on mood and it\'s gone in one go. No unplanned splurges.', 'There\'s a chance to earn with your skills. Read the contract carefully.'],
+            love: ['A careless joke can hurt them. Choose your words.', 'No nagging. Just listening wins you half the battle.'],
+            work: ['Don\'t argue with the higher-ups. Nodding is winning today.', 'Your creativity is on fire. Share ideas, but don\'t blame others.'],
+            health: ['Watch your throat. Talk too much and you\'ll lose your voice.', 'Nerves on edge, sleep may be poor. Cut the coffee.'],
+            tip: ['Swallow what you want to say and say it tomorrow.', 'Today, kind words beat right words.'] },
+        편재: { key: '', head: ['I smell surprise money. Don\'t get cocky', 'A good day to think big'],
+            total: ['Ooh, I smell money today. An unexpected chance rolls in. But don\'t bet it all at once; Granny warned you.', 'Luck comes from meeting people. Get out and wander. Stay locked inside and your luck turns around at the door.'],
+            money: ['Some free money may come in. Don\'t spend it the second it lands.', 'A small investment is fine. Going all in is not, you silly thing.'],
+            love: ['Luck for meeting someone new. If a blind date comes up, say yes.', 'Your charm is off the charts. Don\'t spread it everywhere though.'],
+            work: ['Do your sales pitch or negotiation today. Your words land.', 'Great day to go big. Plan the cleanup in advance.'],
+            health: ['You\'ll run around and get tired. Drink water often.', 'Your stamina is fine. Leave the party after round one.'],
+            tip: ['Buy one lottery ticket. Just for fun.', 'Save the number of someone you meet today.'] },
+        정재: { key: '', head: ['Steady day. The honest one wins', 'No shortcuts. Play it straight and luck follows'],
+            total: ['No flashy jackpot today, but you get back exactly what you put in. Keep doing what you\'ve been doing. That\'s the scariest strength there is.', 'Perfect for money management and tidying up. Do that budget or paperwork you\'ve been avoiding. Luck sticks to neat people.'],
+            money: ['What\'s due comes in on time. Open a savings account.', 'Spend less and you keep more. The penny-pincher wins today.'],
+            love: ['Stable and cozy. Be good to the one who\'s in it for the long run.', 'Steady texts beat fancy surprises.'],
+            work: ['Do your job carefully and you get noticed. Hit the deadline.', 'Numbers and documents go smoothly today. Tackle them now.'],
+            health: ['Eat and sleep on schedule. That\'s your medicine.', 'You\'re fine, but don\'t just sit. Walk a little.'],
+            tip: ['Write down what you spent today. You\'ll be shocked.', 'Clear your desk first. Luck needs room to land.'] },
+        편관: { key: '', head: ['Boss battle! Survive it and you level up', 'Lie low today. You\'ll take hits from all sides'],
+            total: ['Oh dear, today is rough. Responsibility and pressure pile up at once. Clear them one by one and you\'ll earn respect. Just don\'t charge head-on.', 'Your boss and your workload are not on your side today. Keep your head down. The one who endures wins, got it?'],
+            money: ['Surprise expenses pop up. Watch for fines and fees.', 'No big money decisions today. Wait one day.'],
+            love: ['One word can start a fight. Just let them win today.', 'You\'re touchy and they can tell. Don\'t snap.'],
+            work: ['Pressure incoming. Set priorities and go one at a time.', 'Mistakes get noticed today. Double- and triple-check.'],
+            health: ['Stress makes you stiff. Be extra careful driving.', 'Push too hard and you\'ll pay. Go home and sleep early.'],
+            tip: ['Safe beats fast today.', 'When you get mad, drink water and breathe three times.'] },
+        정관: { key: '', head: ['They finally see your skills. Chin up!', 'Play it straight and you get the crown'],
+            total: ['Today people notice what you\'ve done. Bosses see you and praise may come. Just don\'t get a big head about it.', 'Follow the rules and mind your manners, and everything goes your way. Book that interview, pitch or important meeting for today.'],
+            money: ['Honest money comes in. Even a bonus is possible.', 'Stick to your plan for big expenses and you\'ll be fine.'],
+            love: ['Good day for a serious talk, even meeting the parents.', 'Your reliability wins hearts. Be on time.'],
+            work: ['Good luck for promotions and reviews. Show your work with pride.', 'If they hand you responsibility, take it. You grow today.'],
+            health: ['You\'re in good shape. Sit up straight.', 'Keep your routine and your body will thank you.'],
+            tip: ['Dress neatly today. People will see you differently.', 'Show up five minutes early.'] },
+        편인: { key: '', head: ['Gloomy for no reason. Take some alone time', 'Sharp instincts, lazy body'],
+            total: ['Your mood sinks for no reason today. Crowds will wear you out. Better to sit quietly and sort your thoughts.', 'Your gut is spot on today, but you only think and never move, you lazybones. If you thought of it, do at least one thing.'],
+            money: ['Your money plans keep changing. No big decisions today.', 'Watch the retail therapy. You\'ll regret every bit of it.'],
+            love: ['You want to be alone. Don\'t sulk if replies are slow.', 'If you don\'t say what you feel, they won\'t know. Say one thing.'],
+            work: ['Study, research and planning go well. Put off people-heavy tasks.', 'Great ideas, weak finish. See it through.'],
+            health: ['Sleep is your medicine. Bed early.', 'Low energy. Get some sunshine.'],
+            tip: ['Put the phone down and zone out a bit.', 'Write down ideas the moment they pop up.'] },
+        정인: { key: '', head: ['Helpers everywhere. Take it gratefully', 'Jackpot day, kiddo!'],
+            total: ['Oh my, today is a really good day. Helping hands come from everywhere, and a stuck problem opens up with one word from someone. Don\'t be stingy with thank-yous.', 'Your mind is calm and everything you learn sticks. Good luck with documents and contracts too. Knock out what you\'ve been putting off.'],
+            money: ['Luck with money you receive: grants, refunds, perks. Sign important papers today.', 'Coupons, points, freebies. Small wins!'],
+            love: ['Your warmth comes across. If a friend sets you up, go.', 'You\'re loved today. Say thank you out loud.'],
+            work: ['A senior\'s help makes work easy. Ask when you don\'t know.', 'One piece of advice today saves you a month of trouble. Listen.'],
+            health: ['Body and mind at ease. Rest well and you recover fast.', 'A warm cup of tea is your medicine.'],
+            tip: ['Tell the people who helped you "thank you".', 'Write down one thing you learned today.'] }
+    };
+    ENG.notes = {
+        chung: 'Today clashes head-on with your energy. Plans flip and you\'ll be on the move. Leave some slack in your schedule or it all gets tangled.',
+        hap: 'Today\'s energy clicks with yours. Things zip together, so if you need a favor, ask today.',
+        samhap: 'Strength in numbers today. Don\'t struggle alone; team up.'
+    };
+
     /* ---------- 운세 카드 ---------- */
     // 십성마다 카드 한 장: [번호, 영문 이름, 한글 이름, 그림]
     const CARD = {
@@ -306,26 +462,26 @@
     };
     const MBTI_WHY = {
         ko: {
-            ISTJ: '들뜬 마음을 계획표로 꽉 잡아 줘요', ISFJ: '말 안 해도 필요한 걸 챙겨 줘요', INFJ: '내 속마음을 먼저 알아채요', INTJ: '복잡한 일을 한 줄로 정리해 줘요',
-            ISTP: '고장 난 일도 쓱 고쳐 놓아요', ISFP: '같이 있으면 마음이 말랑해져요', INFP: '내 편이 되어 끝까지 들어 줘요', INTP: '막힌 생각에 엉뚱한 해답을 줘요',
-            ESTP: '망설일 때 등을 확 밀어 줘요', ESFP: '처진 텐션을 바로 올려 줘요', ENFP: '평범한 하루를 이벤트로 바꿔요', ENTP: '아이디어 핑퐁이 끝도 없어요',
-            ESTJ: '할 일을 깔끔하게 나눠 줘요', ESFJ: '분위기를 따뜻하게 데워 줘요', ENFJ: '내 장점을 크게 말해 줘요', ENTJ: '목표까지 가장 빠른 길을 알아요'
+            ISTJ: '들뜬 너 붙잡아 줄 놈이다, 말 좀 들어라', ISFJ: '말 안 해도 챙겨 준다, 고마운 줄 알아라', INFJ: '니 속을 훤히 꿰뚫는다, 거짓말 마라', INTJ: '복잡한 거 한 줄로 정리해 준다',
+            ISTP: '고장 난 거 쓱 고쳐 놓는 놈이다', ISFP: '옆에 있으면 마음이 말랑해진다', INFP: '끝까지 니 편 들어 준다, 잘해라', INTP: '막힌 데 엉뚱한 답 던져 준다',
+            ESTP: '꾸물대는 니 등짝 밀어 준다', ESFP: '처진 니 기분 확 끌어올린다', ENFP: '심심한 하루를 잔치로 만든다', ENTP: '아이디어 핑퐁이 끝이 없다',
+            ESTJ: '할 일 딱딱 나눠 준다, 따라가라', ESFJ: '분위기 따뜻하게 데워 준다', ENFJ: '니 장점 크게 떠들어 준다', ENTJ: '목표까지 제일 빠른 길을 안다'
         },
         en: {
-            ISTJ: 'keeps your restless plans on track', ISFJ: 'quietly takes care of what you need', INFJ: 'reads your mind before you speak', INTJ: 'sums up the mess in one line',
-            ISTP: 'fixes what broke without a fuss', ISFP: 'makes the day feel softer', INFP: 'listens and stays on your side', INTP: 'cracks the problem from a weird angle',
-            ESTP: 'pushes you when you hesitate', ESFP: 'lifts your energy right away', ENFP: 'turns a plain day into an event', ENTP: 'plays endless idea ping-pong',
-            ESTJ: 'splits the to-do list neatly', ESFJ: 'warms up the whole room', ENFJ: 'hypes up your strengths', ENTJ: 'knows the fastest way to the goal'
+            ISTJ: 'will rein you in, so listen', ISFJ: 'takes care of you without a word', INFJ: 'sees right through you, no lying', INTJ: 'sums up your mess in one line',
+            ISTP: 'fixes whatever you broke', ISFP: 'makes your heart go soft', INFP: 'stays on your side to the end', INTP: 'tosses you a weird but right answer',
+            ESTP: 'gives your lazy back a push', ESFP: 'yanks your mood right up', ENFP: 'turns a dull day into a party', ENTP: 'plays endless idea ping-pong',
+            ESTJ: 'splits up the to-do list, just follow', ESFJ: 'warms up the whole room', ENFJ: 'brags about your strengths for you', ENTJ: 'knows the shortest road to the goal'
         }
     };
     const L = EN ? {
         brand: 'ZAPPYING · LUCK', overall: 'Overall', dom: ['Money', 'Love', 'Work', 'Health'], lucky: ['Color', 'Number', 'Direction'],
         mbti: 'MBTI MATCH TODAY', site: 'luck.zappying.com', date: d => d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + ' ' + ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()],
-        sub: (c, ss) => ssLabel(ss) + ' day', back: 'Enter your birthday', file: 'zap-luck-card', shareT: 'My fortune card today', shareX: 'Draw yours at ZAP LUCK', copied: 'Link copied!'
+        sub: (c, ss, sc) => 'Granny says: ' + ['lay low', 'lay low', 'so-so', 'not bad', 'jackpot'][sc - 1], back: 'Enter your birthday', file: 'zap-luck-card', shareT: 'My fortune card today', shareX: 'Draw yours at ZAP LUCK', copied: 'Link copied!', hold: 'Press and hold the image to save it'
     } : {
         brand: 'ZAPPYING · LUCK', overall: '총운', dom: ['금전', '애정', '직장', '건강'], lucky: ['행운의 색', '숫자', '방향'],
         mbti: '오늘의 찰떡 MBTI', site: 'luck.zappying.com', date: d => d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + ' ' + '일월화수목금토'[d.getDay()] + '요일',
-        sub: (c, ss) => c[2] + ' · ' + ss + '의 날', back: '생년월일을 넣어 주세요', file: 'zap-luck-card', shareT: '오늘의 운세 카드', shareX: 'ZAP LUCK에서 내 카드도 뽑아 보세요', copied: '링크를 복사했어요!'
+        sub: (c, ss, sc) => c[2] + ' · 할매 왈: ' + ['몸 사려라', '조심해라', '그럭저럭이다', '괜찮은 날이다', '대박이다 이놈아'][sc - 1], back: '생년월일을 넣어 주세요', file: 'zap-luck-card', shareT: '오늘의 운세 카드', shareX: 'ZAP LUCK에서 내 카드도 뽑아 보세요', copied: '링크를 복사했어요!', hold: '이미지를 꾹 눌러서 저장하세요'
     };
 
     // 흰 그림 (검은 판 위에 그림), viewBox 0 0 400 400
@@ -411,7 +567,7 @@
         // 카드 이름
         ctx.fillStyle = '#111'; ctx.textAlign = 'left';
         ctx.font = '900 96px ' + FF; ctx.fillText(c[1], 76, 890);
-        ctx.font = '700 34px ' + FF; ctx.fillStyle = '#555'; ctx.fillText(L.sub(c, r.ss), 80, 942);
+        ctx.font = '700 34px ' + FF; ctx.fillStyle = '#555'; ctx.fillText(L.sub(c, r.ss, r.scores[0]), 80, 942);
         // 한 줄 운세
         ctx.fillStyle = '#111'; ctx.font = '800 46px ' + FF;
         wrap(ctx, r.head, W - 160, 2).forEach((l, i) => ctx.fillText(l, 80, 1018 + i * 60));
@@ -470,7 +626,6 @@
             $('l-note').textContent = r.note; $('l-note').hidden = !r.note;
             $('l-domains').innerHTML = T.domains.map((n, i) => '<div class="dm"><div class="dm-h"><b>' + n + '</b><span class="st">' + stars(r.scores[i + 1]) + '</span></div><p>' + esc(r.dom[i]) + '</p></div>').join('');
             $('l-tip').textContent = r.tip;
-            $('l-ilju').textContent = T.ilju(r.me, r.el) + ' · ' + ssLabel(r.ss);
         }
         function turn() { if (!cur) return; flip.classList.remove('deal'); flip.classList.toggle('back'); $('l-out').scrollTop = 0; }
         flip.addEventListener('click', turn);
@@ -478,8 +633,15 @@
         const blob = () => new Promise(ok => cv.toBlob(ok, 'image/png'));
         const fname = () => L.file + '-' + ymd(today()) + '.png';
         function flash(t) { msg.textContent = t; msg.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { msg.hidden = true; }, 2200); }
+        const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         async function save() {
-            if (!cur) return; const bl = await blob(), a = document.createElement('a');
+            if (!cur) return; const bl = await blob();
+            if (iOS) {
+                const file = new File([bl], fname(), { type: 'image/png' });
+                try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+                const w = window.open(URL.createObjectURL(bl), '_blank'); if (w) { flash(L.hold); return; }
+            }
+            const a = document.createElement('a');
             a.href = URL.createObjectURL(bl); a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         }
         async function share() {
