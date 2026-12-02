@@ -440,21 +440,31 @@
     }
 
     function cardTool() {
-        const b = $('l-birth'), keep = $('l-keep'), cv = $('l-card'), out = $('l-out'), msg = $('l-msg');
+        const ys = $('l-y'), ms = $('l-m'), ds = $('l-d'), keep = $('l-keep'), cv = $('l-card'), flip = $('l-flip'), msg = $('l-msg');
         let cur = null;
-        try { const v = localStorage.getItem('zapluck-birth'); if (v) { b.value = v; keep.checked = true; } } catch (e) { }
-        const fontsReady = (document.fonts ? Promise.all([document.fonts.load('900 40px "Noto Sans KR"'), document.fonts.load('700 40px "Noto Sans KR"'), document.fonts.load('800 40px "Noto Sans KR"')]) : Promise.resolve()).catch(() => { });
+        const val = () => ys.value && ms.value && ds.value ? ys.value + '-' + String(ms.value).padStart(2, '0') + '-' + String(ds.value).padStart(2, '0') : '';
+        function fillDays() {
+            const keepD = ds.value, n = new Date(+ys.value || 2000, +ms.value || 1, 0).getDate();
+            ds.innerHTML = '<option value="">' + ds.options[0].textContent + '</option>' + Array.from({ length: n }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + (EN ? '' : '일') + '</option>').join('');
+            if (keepD && +keepD <= n) ds.value = keepD;
+        }
+        fillDays();
+        try { const v = localStorage.getItem('zapluck-birth'); if (v) { const [y, m, d] = v.split('-').map(Number); ys.value = y; ms.value = m; fillDays(); ds.value = d; keep.checked = true; } } catch (e) { }
+        const fontsReady = (document.fonts ? Promise.all(['900', '800', '700'].map(w => document.fonts.load(w + ' 40px "Noto Sans KR"'))) : Promise.resolve()).catch(() => { });
         async function render() {
-            const day = today(); $('day-label').textContent = T.dayLabel(day, dayGZ(day));
-            try { if (keep.checked && b.value) localStorage.setItem('zapluck-birth', b.value); if (!keep.checked) localStorage.removeItem('zapluck-birth'); } catch (e) { }
-            const bd = parse(b.value); await fontsReady;
-            const valid = bd && bd.getFullYear() >= 1920 && bd <= day;
-            out.classList.toggle('empty', !valid); $('l-save').disabled = $('l-share').disabled = !valid;
+            const day = today(), v = val();
+            try { if (keep.checked && v) localStorage.setItem('zapluck-birth', v); if (!keep.checked) localStorage.removeItem('zapluck-birth'); } catch (e) { }
+            const bd = parse(v); await fontsReady;
+            const valid = bd && bd <= day;
+            flip.classList.remove('back');
+            $('l-save').disabled = $('l-share').disabled = !valid; $('l-hint').hidden = !valid; flip.classList.toggle('ready', !!valid);
             if (!valid) { cur = null; await drawBack(cv); return; }
-            const r = personal(bd, day), key = ymd(bd) + '|' + ymd(day), mbti = pick(MBTI_POOL[r.ss], key + 'mbti');
+            const r = personal(bd, day), key = ymd(bd) + '|' + ymd(day), mbti = pick(MBTI_POOL[r.ss], key + 'mbti'), c = CARD[r.ss];
             cur = { r, day };
             await drawCard(cv, r, day, mbti);
-            cv.classList.remove('flip'); void cv.offsetWidth; cv.classList.add('flip');
+            flip.classList.remove('deal'); void flip.offsetWidth; flip.classList.add('deal');
+            $('l-bname').textContent = c[0] + ' · ' + c[1];
+            $('l-bstar').textContent = stars(r.scores[0]);
             $('l-head').textContent = r.head;
             $('l-total').textContent = r.total;
             $('l-note').textContent = r.note; $('l-note').hidden = !r.note;
@@ -462,6 +472,9 @@
             $('l-tip').textContent = r.tip;
             $('l-ilju').textContent = T.ilju(r.me, r.el) + ' · ' + ssLabel(r.ss);
         }
+        function turn() { if (!cur) return; flip.classList.remove('deal'); flip.classList.toggle('back'); $('l-out').scrollTop = 0; }
+        flip.addEventListener('click', turn);
+        flip.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
         const blob = () => new Promise(ok => cv.toBlob(ok, 'image/png'));
         const fname = () => L.file + '-' + ymd(today()) + '.png';
         function flash(t) { msg.textContent = t; msg.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { msg.hidden = true; }, 2200); }
@@ -478,8 +491,9 @@
             } catch (e) { if (e && e.name === 'AbortError') return; }
             try { await navigator.clipboard.writeText(url); flash(L.copied); } catch (e) { save(); }
         }
-        b.addEventListener('change', render); b.addEventListener('input', () => { if (/^\d{4}-/.test(b.value)) render(); });
-        keep.addEventListener('change', render);
+        ys.addEventListener('change', () => { fillDays(); render(); });
+        ms.addEventListener('change', () => { fillDays(); render(); });
+        ds.addEventListener('change', render); keep.addEventListener('change', render);
         $('l-save').addEventListener('click', save); $('l-share').addEventListener('click', share);
         render();
     }
