@@ -287,96 +287,206 @@
         };
     }
 
-    /* ---------- 띠 ---------- */
-    const TTI_SCORE = { hap: 5, samhap: 4, same: 3, normal: 3, wonjin: 2, chung: 2 };
-    function ttiFortune(b, day) {
-        const td = dayGZ(day); let rel;
-        if (b === td.b) rel = 'same'; else if (hapRel(b, td.b)) rel = 'hap'; else if (chungRel(b, td.b)) rel = 'chung'; else if (wonjinRel(b, td.b)) rel = 'wonjin'; else if (samhapRel(b, td.b)) rel = 'samhap'; else rel = 'normal';
-        const r = T.TTI_REL[rel], key = 'tti' + b + ymd(day);
-        const be = branchEl[b], se = stemEl(td.s);
-        let mod = 0; if ((se + 1) % 5 === be) mod = 1; else if ((se + 2) % 5 === be) mod = -1; // 오늘 천간이 내 띠 오행을 생하면 +, 극하면 -
-        const s = clamp(TTI_SCORE[rel] + mod), j = hash(key), le = (be + 4) % 5;
-        return { extra: r[0], s, text: pick(r[1], key), money: T.LV.money[clamp(s + (j % 3) - 1) - 1], love: T.LV.love[clamp(s + ((j >> 3) % 3) - 1) - 1], health: T.LV.health[clamp(s + ((j >> 6) % 3) - 1) - 1], color: T.color[le], colorHex: COLOR_HEX[le], num: NUMS[le][j % 2] };
+
+    /* ---------- 운세 카드 ---------- */
+    // 십성마다 카드 한 장: [번호, 영문 이름, 한글 이름, 그림]
+    const CARD = {
+        비견: ['I', 'THE TWINS', '쌍둥이', 'twins'], 겁재: ['II', 'THE JOKER', '조커', 'joker'],
+        식신: ['III', 'THE FEAST', '만찬', 'feast'], 상관: ['IV', 'THE SPEAKER', '확성기', 'speaker'],
+        편재: ['V', 'THE DICE', '주사위', 'dice'], 정재: ['VI', 'THE COIN', '금화', 'coin'],
+        편관: ['VII', 'THE STORM', '폭풍', 'storm'], 정관: ['VIII', 'THE CROWN', '왕관', 'crown'],
+        편인: ['IX', 'THE MOON', '달', 'moon'], 정인: ['X', 'THE SUN', '태양', 'sun']
+    };
+    // 그날 기운에 맞춰 잘 맞는 MBTI 후보
+    const MBTI_POOL = {
+        비견: ['INFP', 'ISFJ', 'ENFJ', 'ESFP'], 겁재: ['ISTJ', 'ESTJ', 'ISFJ', 'INTJ'], 식신: ['ESFP', 'ENFP', 'ESFJ', 'ISFP'],
+        상관: ['INFJ', 'INTP', 'ENTP', 'ENFJ'], 편재: ['ENTP', 'ESTP', 'ENTJ', 'ISTP'], 정재: ['ISTJ', 'ESTJ', 'INTJ', 'ISFJ'],
+        편관: ['ENFJ', 'ESFJ', 'INFJ', 'ISFJ'], 정관: ['ENTJ', 'ESTJ', 'INTJ', 'ISTJ'], 편인: ['INTP', 'INFP', 'INFJ', 'ISTP'],
+        정인: ['ENFJ', 'INFJ', 'ESFJ', 'INTP']
+    };
+    const MBTI_WHY = {
+        ko: {
+            ISTJ: '들뜬 마음을 계획표로 꽉 잡아 줘요', ISFJ: '말 안 해도 필요한 걸 챙겨 줘요', INFJ: '내 속마음을 먼저 알아채요', INTJ: '복잡한 일을 한 줄로 정리해 줘요',
+            ISTP: '고장 난 일도 쓱 고쳐 놓아요', ISFP: '같이 있으면 마음이 말랑해져요', INFP: '내 편이 되어 끝까지 들어 줘요', INTP: '막힌 생각에 엉뚱한 해답을 줘요',
+            ESTP: '망설일 때 등을 확 밀어 줘요', ESFP: '처진 텐션을 바로 올려 줘요', ENFP: '평범한 하루를 이벤트로 바꿔요', ENTP: '아이디어 핑퐁이 끝도 없어요',
+            ESTJ: '할 일을 깔끔하게 나눠 줘요', ESFJ: '분위기를 따뜻하게 데워 줘요', ENFJ: '내 장점을 크게 말해 줘요', ENTJ: '목표까지 가장 빠른 길을 알아요'
+        },
+        en: {
+            ISTJ: 'keeps your restless plans on track', ISFJ: 'quietly takes care of what you need', INFJ: 'reads your mind before you speak', INTJ: 'sums up the mess in one line',
+            ISTP: 'fixes what broke without a fuss', ISFP: 'makes the day feel softer', INFP: 'listens and stays on your side', INTP: 'cracks the problem from a weird angle',
+            ESTP: 'pushes you when you hesitate', ESFP: 'lifts your energy right away', ENFP: 'turns a plain day into an event', ENTP: 'plays endless idea ping-pong',
+            ESTJ: 'splits the to-do list neatly', ESFJ: 'warms up the whole room', ENFJ: 'hypes up your strengths', ENTJ: 'knows the fastest way to the goal'
+        }
+    };
+    const L = EN ? {
+        brand: 'ZAPPYING · LUCK', overall: 'Overall', dom: ['Money', 'Love', 'Work', 'Health'], lucky: ['Color', 'Number', 'Direction'],
+        mbti: 'MBTI MATCH TODAY', site: 'luck.zappying.com', date: d => d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + ' ' + ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()],
+        sub: (c, ss) => ssLabel(ss) + ' day', back: 'Enter your birthday', file: 'zap-luck-card', shareT: 'My fortune card today', shareX: 'Draw yours at ZAP LUCK', copied: 'Link copied!'
+    } : {
+        brand: 'ZAPPYING · LUCK', overall: '총운', dom: ['금전', '애정', '직장', '건강'], lucky: ['행운의 색', '숫자', '방향'],
+        mbti: '오늘의 찰떡 MBTI', site: 'luck.zappying.com', date: d => d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + ' ' + '일월화수목금토'[d.getDay()] + '요일',
+        sub: (c, ss) => c[2] + ' · ' + ss + '의 날', back: '생년월일을 넣어 주세요', file: 'zap-luck-card', shareT: '오늘의 운세 카드', shareX: 'ZAP LUCK에서 내 카드도 뽑아 보세요', copied: '링크를 복사했어요!'
+    };
+
+    // 흰 그림 (검은 판 위에 그림), viewBox 0 0 400 400
+    const SPK = (x, y, r) => `<path d="M${x} ${y - r}C${x + r * .18} ${y - r * .18} ${x + r * .18} ${y - r * .18} ${x + r} ${y}C${x + r * .18} ${y + r * .18} ${x + r * .18} ${y + r * .18} ${x} ${y + r}C${x - r * .18} ${y + r * .18} ${x - r * .18} ${y + r * .18} ${x - r} ${y}C${x - r * .18} ${y - r * .18} ${x - r * .18} ${y - r * .18} ${x} ${y - r}Z"/>`;
+    const ART = {
+        twins: `<circle cx="138" cy="128" r="50"/><circle cx="262" cy="128" r="50"/><path d="M68 330c0-70 30-128 70-128s70 58 70 128z"/><path d="M192 330c0-70 30-128 70-128s70 58 70 128z"/><circle cx="122" cy="124" r="8" fill="#111"/><circle cx="154" cy="124" r="8" fill="#111"/><circle cx="246" cy="124" r="8" fill="#111"/><circle cx="278" cy="124" r="8" fill="#111"/><path d="M120 150q18 16 36 0" stroke="#111" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M244 150q18 16 36 0" stroke="#111" stroke-width="9" fill="none" stroke-linecap="round"/>${SPK(200, 52, 24)}<rect x="40" y="330" width="320" height="18" rx="9"/>`,
+        joker: `<path d="M92 204C78 146 46 124 30 72c52 14 92 40 118 82 6-50 26-92 52-122 26 30 46 72 52 122 26-42 66-68 118-82-16 52-48 74-62 132z"/><path d="M150 156l-10 44M250 156l10 44" stroke="#111" stroke-width="8"/><circle cx="30" cy="70" r="20"/><circle cx="200" cy="30" r="20"/><circle cx="370" cy="70" r="20"/><path d="M84 196h232l-10 26H94z"/><path d="M110 226h180c0 84-40 134-90 134s-90-50-90-134z"/><path d="M150 258l16 16-16 16-16-16z" fill="#111"/><path d="M250 258l16 16-16 16-16-16z" fill="#111"/><path d="M138 304q62 52 124 0" stroke="#111" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="200" cy="292" r="10" fill="#111"/>`,
+        feast: `<path d="M58 206h284c0 86-64 140-142 140S58 292 58 206z"/><rect x="40" y="190" width="320" height="28" rx="14"/><rect x="150" y="346" width="100" height="22" rx="11"/><path d="M140 160c-22-26 22-44 0-72M200 156c-22-26 22-44 0-72M260 160c-22-26 22-44 0-72" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M300 40l-70 140M336 54l-80 132" stroke="#fff" stroke-width="12" stroke-linecap="round"/><circle cx="200" cy="264" r="22" fill="#111"/>`,
+        speaker: `<path d="M70 160h60l130-80v240l-130-80H70z"/><rect x="48" y="150" width="40" height="100" rx="14"/><path d="M110 240l30 90h44l-26-90z"/><path d="M296 150q40 50 0 100M326 116q70 84 0 168" stroke="#fff" stroke-width="18" fill="none" stroke-linecap="round"/>${SPK(330, 62, 22)}`,
+        dice: `<g transform="rotate(-14 150 220)"><rect x="60" y="130" width="180" height="180" rx="34"/><circle cx="110" cy="180" r="15" fill="#111"/><circle cx="150" cy="220" r="15" fill="#111"/><circle cx="190" cy="260" r="15" fill="#111"/><circle cx="190" cy="180" r="15" fill="#111"/><circle cx="110" cy="260" r="15" fill="#111"/></g><g transform="rotate(16 286 150)"><rect x="216" y="80" width="140" height="140" rx="28"/><circle cx="256" cy="120" r="13" fill="#111"/><circle cx="316" cy="180" r="13" fill="#111"/></g>${SPK(330, 300, 26)}${SPK(70, 70, 18)}`,
+        coin: `<circle cx="226" cy="230" r="120" opacity=".35"/><circle cx="180" cy="190" r="130"/><circle cx="180" cy="190" r="100" fill="none" stroke="#111" stroke-width="10"/><path d="M196 104l-62 100h44l-18 82 66-104h-46z" fill="#111"/>${SPK(330, 70, 26)}${SPK(60, 340, 18)}`,
+        storm: `<path d="M96 200a58 58 0 0 1 20-112 78 78 0 0 1 148-16 64 64 0 0 1 40 128z"/><path d="M214 186l-66 104h50l-24 94 88-128h-52l24-70z"/><path d="M110 250l-18 40M330 230l-18 40M300 300l-14 30M90 320l-12 28" stroke="#fff" stroke-width="14" stroke-linecap="round"/>`,
+        crown: `<path d="M64 290L44 112l90 76 66-120 66 120 90-76-20 178z"/><circle cx="44" cy="104" r="20"/><circle cx="200" cy="58" r="22"/><circle cx="356" cy="104" r="20"/><rect x="60" y="298" width="280" height="44" rx="12"/><path d="M200 214l22 22-22 22-22-22z" fill="#111"/><circle cx="120" cy="236" r="13" fill="#111"/><circle cx="280" cy="236" r="13" fill="#111"/>`,
+        moon: `<path d="M230 52a150 150 0 1 0 110 252A124 124 0 0 1 230 52z"/>${SPK(300, 110, 30)}${SPK(352, 196, 16)}${SPK(70, 70, 18)}<circle cx="160" cy="210" r="14" fill="#111"/><path d="M140 260q26 18 52 0" stroke="#111" stroke-width="10" fill="none" stroke-linecap="round"/>`,
+        sun: `<g>${Array.from({ length: 12 }, (_, i) => `<rect x="190" y="22" width="20" height="64" rx="10" transform="rotate(${i * 30} 200 200)"/>`).join('')}</g><circle cx="200" cy="200" r="98"/><circle cx="170" cy="186" r="12" fill="#111"/><circle cx="230" cy="186" r="12" fill="#111"/><path d="M160 228q40 36 80 0" stroke="#111" stroke-width="11" fill="none" stroke-linecap="round"/>`
+    };
+    const artURL = k => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">${ART[k]}</svg>`);
+    const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+    const W = 1080, H = 1620, FF = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
+    let grain = null;
+    function grainPattern(ctx) {
+        if (!grain) {
+            const g = document.createElement('canvas'); g.width = g.height = 160; const gc = g.getContext('2d'), im = gc.createImageData(160, 160);
+            for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = Math.random() < .5 ? 26 : 0; }
+            gc.putImageData(im, 0, 0); grain = g;
+        }
+        return ctx.createPattern(grain, 'repeat');
+    }
+    function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function star(ctx, cx, cy, r, fill) {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * .45 : r; ctx.lineTo(cx + rad * Math.cos(a), cy + rad * Math.sin(a)); }
+        ctx.closePath(); if (fill) ctx.fill(); else { ctx.lineWidth = r * .16; ctx.stroke(); }
+    }
+    function stars5(ctx, x, y, r, n, gap) { for (let i = 0; i < 5; i++) star(ctx, x + i * gap, y, r, i < n); }
+    function wrap(ctx, text, maxW, maxLines) {
+        const words = text.split(' ');
+        const lines = []; let cur = '';
+        const sep = ' ';
+        for (const w of words) {
+            const t = cur ? cur + sep + w : w;
+            if (ctx.measureText(t).width > maxW && cur) {
+                // 한 단어가 너무 길면 글자 단위로 자르기
+                lines.push(cur); cur = w;
+            } else cur = t;
+            while (ctx.measureText(cur).width > maxW) { let k = cur.length; while (k > 1 && ctx.measureText(cur.slice(0, k)).width > maxW) k--; lines.push(cur.slice(0, k)); cur = cur.slice(k); }
+        }
+        if (cur) lines.push(cur);
+        if (lines.length > maxLines) { const l = lines.slice(0, maxLines); let s = l[maxLines - 1]; while (ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1); l[maxLines - 1] = s + '…'; return l; }
+        return lines;
+    }
+    function frame(ctx) {
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#111'; ctx.lineWidth = 16; rr(ctx, 14, 14, W - 28, H - 28, 56); ctx.stroke();
+    }
+    function panel(ctx, y, h) {
+        ctx.save(); rr(ctx, 70, y, W - 140, h, 40); ctx.fillStyle = '#111'; ctx.fill(); ctx.clip(); ctx.fillStyle = grainPattern(ctx); ctx.fillRect(70, y, W - 140, h); ctx.restore();
+    }
+    async function drawBack(cv) {
+        const ctx = cv.getContext('2d'); frame(ctx); panel(ctx, 70, H - 140);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+        try { const img = await loadImg(artURL('joker')); ctx.globalAlpha = .9; ctx.drawImage(img, 290, 420, 500, 500); ctx.globalAlpha = 1; } catch (e) { }
+        ctx.font = '900 92px ' + FF; ctx.fillText('ZAPPYING', W / 2, 300);
+        ctx.font = '900 40px ' + FF; ctx.fillText('LUCK CARD', W / 2, 360);
+        ctx.font = '700 40px ' + FF; ctx.fillText(L.back, W / 2, 1150);
+        for (let i = 0; i < 3; i++) star(ctx, W / 2 - 70 + i * 70, 1240, 20, true);
+        ctx.font = '700 30px ' + FF; ctx.globalAlpha = .7; ctx.fillText(L.site, W / 2, H - 120); ctx.globalAlpha = 1;
+    }
+    async function drawCard(cv, r, day, mbti) {
+        const ctx = cv.getContext('2d'), c = CARD[r.ss];
+        frame(ctx);
+        // 머리줄
+        ctx.fillStyle = '#111'; ctx.textBaseline = 'alphabetic';
+        ctx.font = '900 32px ' + FF; ctx.textAlign = 'left'; ctx.fillText(L.brand, 80, 104);
+        ctx.font = '700 30px ' + FF; ctx.textAlign = 'right'; ctx.fillText(L.date(day), W - 80, 104);
+        // 그림 판
+        panel(ctx, 140, 640);
+        try { const img = await loadImg(artURL(c[3])); ctx.drawImage(img, 290, 200, 500, 500); } catch (e) { }
+        ctx.fillStyle = '#fff'; ctx.font = '900 44px ' + FF; ctx.textAlign = 'left'; ctx.fillText(c[0], 112, 212);
+        ctx.strokeStyle = '#fff'; stars5(ctx, W - 112 - 4 * 50 - 20, 196, 20, r.scores[0], 50);
+        ctx.fillStyle = '#fff'; ctx.save(); ctx.globalAlpha = .9; ctx.font = '700 28px ' + FF; ctx.textAlign = 'right'; ctx.fillText(L.overall, W - 112, 250); ctx.restore();
+        // 카드 이름
+        ctx.fillStyle = '#111'; ctx.textAlign = 'left';
+        ctx.font = '900 96px ' + FF; ctx.fillText(c[1], 76, 890);
+        ctx.font = '700 34px ' + FF; ctx.fillStyle = '#555'; ctx.fillText(L.sub(c, r.ss), 80, 942);
+        // 한 줄 운세
+        ctx.fillStyle = '#111'; ctx.font = '800 46px ' + FF;
+        wrap(ctx, r.head, W - 160, 2).forEach((l, i) => ctx.fillText(l, 80, 1018 + i * 60));
+        // 분야별 별점
+        ctx.fillRect(80, 1110, W - 160, 4);
+        L.dom.forEach((n, i) => {
+            const x = 80 + (i % 2) * 470, y = 1172 + Math.floor(i / 2) * 64;
+            ctx.fillStyle = '#111'; ctx.font = '800 32px ' + FF; ctx.textAlign = 'left'; ctx.fillText(n, x, y);
+            ctx.strokeStyle = '#111'; stars5(ctx, x + 170, y - 11, 15, r.scores[i + 1], 38);
+        });
+        // 행운 아이템
+        const lk = [r.color, String(r.num), r.dir];
+        L.lucky.forEach((n, i) => {
+            const x = 80 + i * 310; ctx.textAlign = 'left';
+            ctx.fillStyle = '#555'; ctx.font = '700 26px ' + FF; ctx.fillText(n, x, 1318);
+            ctx.fillStyle = '#111'; ctx.font = '900 36px ' + FF; ctx.fillText(lk[i], x, 1362);
+        });
+        // MBTI
+        ctx.save(); rr(ctx, 70, 1396, W - 140, 150, 34); ctx.fillStyle = '#111'; ctx.fill(); ctx.clip(); ctx.fillStyle = grainPattern(ctx); ctx.fillRect(70, 1396, W - 140, 150); ctx.restore();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+        ctx.font = '700 26px ' + FF; ctx.fillText(L.mbti, 110, 1448);
+        ctx.font = '900 76px ' + FF; ctx.fillText(mbti, 106, 1522);
+        ctx.font = '700 28px ' + FF;
+        wrap(ctx, MBTI_WHY[EN ? 'en' : 'ko'][mbti], 520, 2).forEach((l, i, a) => ctx.fillText(l, 450, 1480 + i * 40 - (a.length - 1) * 20));
+        ctx.fillStyle = '#111'; ctx.font = '700 24px ' + FF; ctx.textAlign = 'center'; ctx.fillText(L.site, W / 2, H - 38);
     }
 
-    /* ---------- 별자리 (달의 위치 기반) ---------- */
-    const SIGN_START = [[3, 21], [4, 20], [5, 21], [6, 22], [7, 23], [8, 23], [9, 23], [10, 23], [11, 22], [12, 22], [1, 20], [2, 19]];
-    const SIGN_EL = ['fire', 'earth', 'air', 'water'];
-    function moonSign(day) {
-        const d = (Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), 3) - Date.UTC(2000, 0, 1, 12)) / 864e5; // 한국 정오 무렵
-        const L = 218.316 + 13.176396 * d, M = (134.963 + 13.064993 * d) * Math.PI / 180;
-        let lon = (L + 6.289 * Math.sin(M)) % 360; if (lon < 0) lon += 360;
-        return Math.floor(lon / 30);
-    }
-    const ASPECT_SCORE = { 0: 4, 1: 3, 2: 4, 3: 2, 4: 5, 5: 3, 6: 2 };
-    function starFortune(i, day) {
-        const m = moonSign(day), diff = (m - i + 12) % 12, k = Math.min(diff, 12 - diff), a = T.ASPECT[k], key = 'star' + i + ymd(day), j = hash(key);
-        const s = ASPECT_SCORE[k], c = T.starColor[SIGN_EL[i % 4]];
-        return { extra: T.moonRel(a[0]), moon: m, s, text: pick(a[1], key), money: T.LV.money[clamp(s + (j % 3) - 1) - 1], love: T.LV.love[clamp(s + ((j >> 3) % 3) - 1) - 1], health: T.LV.health[clamp(s + ((j >> 6) % 3) - 1) - 1], color: c[0], colorHex: c[1], num: (j % 9) + 1 };
-    }
-
-    /* ---------- 날짜 탭 ---------- */
-    let offset = 0;
-    function curDay() { const d = today(); d.setDate(d.getDate() + offset); return d; }
-    function bindDays(render) {
-        document.querySelectorAll('[data-off]').forEach(b => b.addEventListener('click', () => {
-            offset = +b.dataset.off; document.querySelectorAll('[data-off]').forEach(x => x.classList.toggle('on', x === b)); render();
-        }));
-    }
-    function dayHeader() { const d = curDay(); $('day-label').textContent = T.dayLabel(d, dayGZ(d)); }
-
-    function personalTool() {
-        const b = $('l-birth'), keep = $('l-keep');
+    function cardTool() {
+        const b = $('l-birth'), keep = $('l-keep'), cv = $('l-card'), out = $('l-out'), msg = $('l-msg');
+        let cur = null;
         try { const v = localStorage.getItem('zapluck-birth'); if (v) { b.value = v; keep.checked = true; } } catch (e) { }
-        function render() {
-            dayHeader();
-            const bd = parse(b.value), out = $('l-out');
+        const fontsReady = (document.fonts ? Promise.all([document.fonts.load('900 40px "Noto Sans KR"'), document.fonts.load('700 40px "Noto Sans KR"'), document.fonts.load('800 40px "Noto Sans KR"')]) : Promise.resolve()).catch(() => { });
+        async function render() {
+            const day = today(); $('day-label').textContent = T.dayLabel(day, dayGZ(day));
             try { if (keep.checked && b.value) localStorage.setItem('zapluck-birth', b.value); if (!keep.checked) localStorage.removeItem('zapluck-birth'); } catch (e) { }
-            if (!bd) { out.classList.add('empty'); return; }
-            out.classList.remove('empty');
-            const r = personal(bd, curDay());
-            $('l-ilju').textContent = T.ilju(r.me, r.el);
-            $('l-ss').textContent = ssLabel(r.ss) + ' · ' + r.info.key;
+            const bd = parse(b.value); await fontsReady;
+            const valid = bd && bd.getFullYear() >= 1920 && bd <= day;
+            out.classList.toggle('empty', !valid); $('l-save').disabled = $('l-share').disabled = !valid;
+            if (!valid) { cur = null; await drawBack(cv); return; }
+            const r = personal(bd, day), key = ymd(bd) + '|' + ymd(day), mbti = pick(MBTI_POOL[r.ss], key + 'mbti');
+            cur = { r, day };
+            await drawCard(cv, r, day, mbti);
+            cv.classList.remove('flip'); void cv.offsetWidth; cv.classList.add('flip');
             $('l-head').textContent = r.head;
-            $('l-score').textContent = stars(r.scores[0]);
             $('l-total').textContent = r.total;
             $('l-note').textContent = r.note; $('l-note').hidden = !r.note;
             $('l-domains').innerHTML = T.domains.map((n, i) => '<div class="dm"><div class="dm-h"><b>' + n + '</b><span class="st">' + stars(r.scores[i + 1]) + '</span></div><p>' + esc(r.dom[i]) + '</p></div>').join('');
-            $('l-lucky').innerHTML = '<div><span>' + T.lucky[0] + '</span><b><i class="sw" style="background:' + r.colorHex + '"></i>' + r.color + '</b></div><div><span>' + T.lucky[1] + '</span><b>' + r.num + '</b></div><div><span>' + T.lucky[2] + '</span><b>' + r.dir + '</b></div>';
             $('l-tip').textContent = r.tip;
+            $('l-ilju').textContent = T.ilju(r.me, r.el) + ' · ' + ssLabel(r.ss);
         }
-        [b, keep].forEach(x => x.addEventListener('input', render)); keep.addEventListener('change', render);
-        bindDays(render); render();
-    }
-    function cards(fn, label, icon) {
-        let out = '';
-        for (let i = 0; i < 12; i++) {
-            const r = fn(i), l = label(i);
-            out += '<article class="fc" id="' + l.id + '"><div class="fc-h"><span class="fc-ic">' + icon(i) + '</span><div><h3>' + l.title + '</h3><span class="fc-sub">' + l.sub + ' · ' + r.extra + '</span></div><span class="st big">' + stars(r.s) + '</span></div><p>' + esc(r.text) + '</p><ul><li><b>' + T.card[0] + '</b>' + esc(r.money) + '</li><li><b>' + T.card[1] + '</b>' + esc(r.love) + '</li><li><b>' + T.card[2] + '</b>' + esc(r.health) + '</li></ul><div class="fc-l"><span><i class="sw" style="background:' + r.colorHex + '"></i>' + r.color + '</span><span>' + T.luckyNum + ' <b>' + r.num + '</b></span></div></article>';
+        const blob = () => new Promise(ok => cv.toBlob(ok, 'image/png'));
+        const fname = () => L.file + '-' + ymd(today()) + '.png';
+        function flash(t) { msg.textContent = t; msg.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { msg.hidden = true; }, 2200); }
+        async function save() {
+            if (!cur) return; const bl = await blob(), a = document.createElement('a');
+            a.href = URL.createObjectURL(bl); a.download = fname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         }
-        return out;
-    }
-    const TTI_EMOJI = ['🐭', '🐮', '🐯', '🐰', '🐲', '🐍', '🐴', '🐑', '🐵', '🐔', '🐶', '🐷'];
-    const STAR_SYM = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
-    function years(b) { const out = []; for (let y = 1948 + b; y <= 2026; y += 12) out.push(String(y).slice(2)); return T.years(out.slice(-6)); }
-    function ttiTool() {
-        function render() { dayHeader(); const d = curDay(); $('grid').innerHTML = cards(i => ttiFortune(i, d), i => ({ id: 'tti-' + i, title: T.ttiName(i), sub: years(i) }), i => TTI_EMOJI[i]); }
-        bindDays(render); render();
-    }
-    function starTool() {
-        function range(i) { const s = SIGN_START[i], n = SIGN_START[(i + 1) % 12]; const e = new Date(2026, n[0] - 1, n[1] - 1); return T.range(s[0], s[1], e.getMonth() + 1, e.getDate()); }
-        function render() {
-            dayHeader(); const d = curDay(); $('moon').textContent = T.moon(moonSign(d));
-            $('grid').innerHTML = cards(i => starFortune(i, d), i => ({ id: 'star-' + i, title: T.signName(i), sub: range(i) }), i => STAR_SYM[i]);
+        async function share() {
+            if (!cur) return;
+            const url = location.origin + location.pathname, bl = await blob(), file = new File([bl], fname(), { type: 'image/png' });
+            try {
+                if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: L.shareT, text: L.shareX + ' ' + url }); return; }
+                if (navigator.share) { await navigator.share({ title: L.shareT, text: L.shareX, url }); return; }
+            } catch (e) { if (e && e.name === 'AbortError') return; }
+            try { await navigator.clipboard.writeText(url); flash(L.copied); } catch (e) { save(); }
         }
-        bindDays(render); render();
+        b.addEventListener('change', render); b.addEventListener('input', () => { if (/^\d{4}-/.test(b.value)) render(); });
+        keep.addEventListener('change', render);
+        $('l-save').addEventListener('click', save); $('l-share').addEventListener('click', share);
+        render();
     }
-    window.ZAPLUCK = { dayGZ, gz: T.gz, sipsung, personal, ttiFortune, starFortune, moonSign };
-    if (tool === 'today') personalTool();
-    if (tool === 'tti') ttiTool();
-    if (tool === 'star') starTool();
+
+    window.ZAPLUCK = { dayGZ, gz: T.gz, sipsung, personal };
+    cardTool();
 })();
 
-function applyThemeIcon() { const i = document.getElementById('theme-icon'); if (i) i.className = document.documentElement.classList.contains('light') ? 'fa-solid fa-moon' : 'fa-solid fa-sun'; }
-function toggleTheme() { const r = document.documentElement; const l = !r.classList.contains('light'); r.classList.toggle('light', l); r.classList.toggle('dark', !l); try { localStorage.setItem('zapip-theme', l ? 'light' : 'dark'); } catch (e) { } applyThemeIcon(); }
-applyThemeIcon();
+function applyThemeIcon() { }
+function toggleTheme() { }

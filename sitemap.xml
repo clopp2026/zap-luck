@@ -2,44 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://luck.zappying.com/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>daily</changefreq>
     <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/"/>
-  </url>
-  <url>
-    <loc>https://luck.zappying.com/tti/</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>daily</changefreq>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/tti/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/tti/"/>
-  </url>
-  <url>
-    <loc>https://luck.zappying.com/star/</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>daily</changefreq>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/star/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/star/"/>
   </url>
   <url>
     <loc>https://luck.zappying.com/en/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>daily</changefreq>
     <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/"/>
-  </url>
-  <url>
-    <loc>https://luck.zappying.com/en/tti/</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>daily</changefreq>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/tti/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/tti/"/>
-  </url>
-  <url>
-    <loc>https://luck.zappying.com/en/star/</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>daily</changefreq>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/star/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/star/"/>
   </url>
 </urlset>
