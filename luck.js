@@ -661,7 +661,160 @@
     }
 
     window.ZAPLUCK = { dayGZ, gz: T.gz, sipsung, personal };
-    cardTool();
+    /* ---------- 이름 궁합 ---------- */
+    // 한글 자모 획수 (이름 궁합에서 흔히 쓰는 표)
+    const CHO = [2, 4, 2, 3, 6, 5, 4, 4, 8, 2, 4, 1, 3, 6, 4, 3, 4, 4, 3];
+    const JUNG = [2, 3, 3, 4, 2, 3, 3, 4, 2, 4, 5, 3, 3, 2, 4, 5, 3, 3, 1, 2, 1];
+    const JONG = [0, 2, 4, 4, 2, 5, 5, 3, 5, 7, 9, 9, 7, 9, 9, 8, 4, 4, 6, 2, 4, 1, 3, 4, 3, 4, 4, 3];
+    function strokes(ch) {
+        const c = ch.charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return null;
+        return CHO[Math.floor(c / 588)] + JUNG[Math.floor((c % 588) / 28)] + JONG[c % 28];
+    }
+    function reduce(nums) {
+        const rows = [nums.slice()];
+        let cur = nums.slice();
+        while (cur.length > 2) { const nx = []; for (let i = 0; i < cur.length - 1; i++) nx.push((cur[i] + cur[i + 1]) % 10); rows.push(nx); cur = nx; }
+        return { rows, pct: cur.length === 2 ? cur[0] * 10 + cur[1] : cur[0] };
+    }
+    function calcKO(a, b) {
+        const A = [...a], B = [...b], seq = [];
+        for (let i = 0; i < Math.max(A.length, B.length); i++) { if (A[i]) seq.push(A[i]); if (B[i]) seq.push(B[i]); }
+        const r = reduce(seq.map(ch => strokes(ch) % 10));
+        return { labels: seq, rows: r.rows, pct: r.pct };
+    }
+    function calcEN(a, b) {
+        const t = (a + b).toLowerCase(), L = ['L', 'O', 'V', 'E', 'S'];
+        const cnt = L.map(x => [...t].filter(c => c === x.toLowerCase()).length % 10);
+        const r = reduce(cnt);
+        return { labels: L, rows: r.rows, pct: r.pct };
+    }
+    const TIER = EN ? [
+        [90, 'SOULMATES', ['Just get married already. Granny guarantees it', 'Did you save the world in a past life? This is rare']],
+        [75, 'PERFECT MATCH', ['You click like clockwork. Don\'t you dare let go', 'Even your fights end fast. Stick together']],
+        [60, 'PRETTY GOOD', ['Not bad at all. Just meet each other halfway', 'You fit better than you think. Say it out loud']],
+        [40, 'NEEDS WORK', ['It can work if you try. And you try harder', 'Fifty-fifty. Jackpot or bust, your call']],
+        [20, 'ROCKY ROAD', ['Watch your words, this cracks easily', 'Your tastes are miles apart. Respect that']],
+        [0, 'OIL AND WATER', ['Oh honey, why did you even check? Stay friends', 'Oil and water. Granny tried to stop you']]
+    ] : [
+        [90, '천생연분', ['이건 그냥 결혼해라, 할매가 보증한다', '전생에 나라를 구했냐, 이런 궁합 드물다']],
+        [75, '찰떡궁합', ['죽이 척척 맞는다, 놓치면 후회한다', '싸워도 금방 풀린다, 꼭 붙어 다녀라']],
+        [60, '괜찮은 사이', ['나쁘지 않다, 서로 조금씩만 맞춰라', '은근히 잘 맞는다, 표현 좀 해라']],
+        [40, '노력형 커플', ['노력하면 된다, 근데 니가 더 노력해라', '반반이다, 잘하면 대박 못하면 쪽박이다']],
+        [20, '아슬아슬', ['말 한마디 조심해라, 금 가기 쉽다', '취향이 영 딴판이다, 서로 인정해라']],
+        [0, '상극', ['아이고 이걸 왜 넣어 봤냐, 친구로 지내라', '물과 기름이다, 할매는 말렸다']]
+    ];
+    const TIER_MORE = EN ? [
+        'Numbers like this don\'t come around often. Treat each other well and don\'t take it for granted.',
+        'You naturally get each other. Keep the small stuff going: texts, snacks, thank-yous.',
+        'A solid base. The more you talk, the higher this number climbs.',
+        'Different, but not wrong. Learn each other\'s rhythm and it can be great.',
+        'Easy to misread each other. Ask before you assume.',
+        'It\'s just a name game, sweetie. Real chemistry is made, not counted.'
+    ] : [
+        '이런 숫자 흔치 않다. 있을 때 잘해라, 당연한 줄 알면 큰일 난다.',
+        '말 안 해도 통하는 사이다. 연락이랑 간식이랑 고맙단 말, 소소한 거 챙겨라.',
+        '바탕은 튼튼하다. 대화 많이 할수록 이 점수 올라간다.',
+        '다른 거지 틀린 게 아니다. 서로 박자만 맞추면 의외로 잘 산다.',
+        '오해하기 딱 좋은 사이다. 짐작하지 말고 물어봐라.',
+        '이름 놀이일 뿐이다, 이것아. 진짜 궁합은 숫자 말고 둘이 만드는 거다.'
+    ];
+    const tierOf = p => TIER.findIndex(t => p >= t[0]);
+    const ML = EN ? {
+        brand: 'ZAPPYING · LOVE', rev: n => 'Swap the names: ' + n + '%', err: 'Enter both names',
+        revNote: (a, b, x, y) => x === y ? 'Same score both ways. You two are even.' : (x > y ? a + ' first gets the higher score. ' + a + ' likes ' + b + ' a bit more, huh?' : b + ' first gets the higher score. ' + b + ' likes ' + a + ' a bit more, huh?'),
+        file: 'zap-love-card', shareT: 'Our love match', shareX: 'Check yours at ZAP LUCK'
+    } : {
+        brand: 'ZAPPYING · 이름 궁합', rev: n => '이름 순서 바꾸면 ' + n + '%', err: '두 사람 이름을 한글로 넣어 주세요',
+        revNote: (a, b, x, y) => x === y ? '거꾸로 넣어도 똑같다. 둘이 딱 반반이다.' : (x > y ? a + ' 이름을 앞에 넣은 점수가 더 높다. ' + a + ' 쪽이 더 좋아하는 거 아니냐?' : b + ' 이름을 앞에 넣은 점수가 더 높다. ' + b + ' 쪽이 더 좋아하는 거 아니냐?'),
+        file: 'zap-name-match', shareT: '우리 이름 궁합', shareX: 'ZAP LUCK에서 이름 궁합 봐 보세요'
+    };
+    const HEARTS = `<path d="M150 330C50 262 16 196 52 146c30-42 82-38 98 4 16-42 68-46 98-4 36 50 2 116-98 184z"/><path d="M250 330C150 262 116 196 152 146c30-42 82-38 98 4 16-42 68-46 98-4 36 50 2 116-98 184z" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>${SPK(330, 70, 26)}${SPK(70, 66, 18)}${SPK(352, 300, 14)}`;
+    const heartsURL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">${HEARTS}</svg>`);
+
+    async function drawMatch(cv, a, b, r, rv, ti, line) {
+        const ctx = cv.getContext('2d');
+        frame(ctx);
+        ctx.fillStyle = '#111'; ctx.textBaseline = 'alphabetic';
+        ctx.font = '900 32px ' + FF; ctx.textAlign = 'left'; ctx.fillText(ML.brand, 80, 104);
+        ctx.font = '700 30px ' + FF; ctx.textAlign = 'right'; ctx.fillText(L.date(today()), W - 80, 104);
+        panel(ctx, 140, 560);
+        try { const img = await loadImg(heartsURL); ctx.drawImage(img, 300, 170, 480, 480); } catch (e) { }
+        // 이름
+        ctx.fillStyle = '#111'; ctx.textAlign = 'center';
+        let fs = 58; ctx.font = '900 ' + fs + 'px ' + FF;
+        const nm = a + '  ♥  ' + b;
+        while (ctx.measureText(nm).width > W - 160 && fs > 30) { fs -= 2; ctx.font = '900 ' + fs + 'px ' + FF; }
+        ctx.fillText(nm, W / 2, 790);
+        // 점수
+        ctx.font = '900 250px ' + FF; ctx.fillText(r.pct + '%', W / 2, 1040);
+        ctx.font = '900 64px ' + FF; ctx.fillText(TIER[ti][1], W / 2, 1140);
+        ctx.fillRect(80, 1182, W - 160, 4);
+        ctx.font = '800 42px ' + FF;
+        wrap(ctx, line, W - 180, 2).forEach((l, i) => ctx.fillText(l, W / 2, 1262 + i * 58));
+        // 반대 점수
+        ctx.save(); rr(ctx, 70, 1400, W - 140, 120, 34); ctx.fillStyle = '#111'; ctx.fill(); ctx.clip(); ctx.fillStyle = grainPattern(ctx); ctx.fillRect(70, 1400, W - 140, 120); ctx.restore();
+        ctx.fillStyle = '#fff'; ctx.font = '800 40px ' + FF; ctx.fillText(ML.rev(rv.pct), W / 2, 1474);
+        ctx.fillStyle = '#111'; ctx.font = '700 24px ' + FF; ctx.fillText(L.site, W / 2, H - 38);
+    }
+
+    function matchTool() {
+        const ia = $('m-a'), ib = $('m-b'), cv = $('l-card'), flip = $('l-flip'), msg = $('l-msg'), err = $('m-err');
+        let cur = null;
+        const fontsReady = (document.fonts ? Promise.all(['900', '800', '700'].map(w => document.fonts.load(w + ' 40px "Noto Sans KR"'))) : Promise.resolve()).catch(() => { });
+        const clean = v => EN ? v.replace(/[^A-Za-z\s'-]/g, '').trim() : v.replace(/[^가-힣]/g, '');
+        function tri(r) {
+            const cells = (row, lab) => '<div class="mt-row">' + row.map((n, i) => '<span>' + (lab ? '<small>' + esc(lab[i]) + '</small>' : '') + n + '</span>').join('') + '</div>';
+            return r.rows.map((row, i) => cells(row, i === 0 ? r.labels : null)).join('');
+        }
+        async function run() {
+            const a = clean(ia.value), b = clean(ib.value);
+            if (!a || !b) { err.textContent = ML.err; err.hidden = false; return; }
+            err.hidden = true; await fontsReady;
+            const calc = EN ? calcEN : calcKO, r = calc(a, b), rv = calc(b, a), ti = tierOf(r.pct), line = pick(TIER[ti][2], a + '|' + b);
+            cur = { a, b };
+            flip.classList.remove('back');
+            await drawMatch(cv, a, b, r, rv, ti, line);
+            $('m-stage').classList.add('on');
+            flip.classList.remove('deal'); void flip.offsetWidth; flip.classList.add('deal');
+            $('l-hint').hidden = false; $('l-save').disabled = $('l-share').disabled = false;
+            $('m-bname').textContent = a + ' ♥ ' + b; $('m-bpct').textContent = r.pct + '%';
+            $('m-head').textContent = TIER[ti][1] + ' · ' + line;
+            $('m-body').textContent = TIER_MORE[ti];
+            $('m-tri').innerHTML = tri(r);
+            $('m-rev').textContent = ML.rev(rv.pct) + '. ' + ML.revNote(a, b, r.pct, rv.pct);
+            if (window.innerWidth < 860) $('m-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function turn() { if (!cur) return; flip.classList.remove('deal'); flip.classList.toggle('back'); $('l-out').scrollTop = 0; }
+        flip.addEventListener('click', turn);
+        flip.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
+        $('m-go').addEventListener('click', run);
+        [ia, ib].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (el === ia && !ib.value) ib.focus(); else run(); } }));
+        const blob = () => new Promise(ok => cv.toBlob(ok, 'image/png'));
+        const fname = () => ML.file + '.png';
+        function flash(t) { msg.textContent = t; msg.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { msg.hidden = true; }, 2200); }
+        const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        $('l-save').addEventListener('click', async () => {
+            if (!cur) return; const bl = await blob();
+            if (iOS) {
+                const file = new File([bl], fname(), { type: 'image/png' });
+                try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+                const w = window.open(URL.createObjectURL(bl), '_blank'); if (w) { flash(L.hold); return; }
+            }
+            const x = document.createElement('a'); x.href = URL.createObjectURL(bl); x.download = fname(); document.body.appendChild(x); x.click(); x.remove(); setTimeout(() => URL.revokeObjectURL(x.href), 4000);
+        });
+        $('l-share').addEventListener('click', async () => {
+            if (!cur) return;
+            const url = location.origin + location.pathname, bl = await blob(), file = new File([bl], fname(), { type: 'image/png' });
+            try {
+                if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: ML.shareT, text: ML.shareX + ' ' + url }); return; }
+                if (navigator.share) { await navigator.share({ title: ML.shareT, text: ML.shareX, url }); return; }
+            } catch (e) { if (e && e.name === 'AbortError') return; }
+            try { await navigator.clipboard.writeText(url); flash(L.copied); } catch (e) { }
+        });
+        window.ZAP_MATCH = { calcKO, calcEN, strokes };
+    }
+
+    if (document.body.dataset.tool === 'match') matchTool(); else cardTool();
 })();
 
 function applyThemeIcon() { }

@@ -8,10 +8,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/"/>
   </url>
   <url>
+    <loc>https://luck.zappying.com/match/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/match/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/match/"/>
+  </url>
+  <url>
     <loc>https://luck.zappying.com/en/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>daily</changefreq>
     <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/"/>
+  </url>
+  <url>
+    <loc>https://luck.zappying.com/en/match/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>daily</changefreq>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/match/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/match/"/>
   </url>
 </urlset>
