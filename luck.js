@@ -814,7 +814,132 @@
         window.ZAP_MATCH = { calcKO, calcEN, strokes };
     }
 
-    if (document.body.dataset.tool === 'match') matchTool(); else cardTool();
+    /* ---------- 천직 카드 (일간 기준 직업 추천) ---------- */
+    const JOB_ART = {
+        wood: `<rect x="182" y="220" width="36" height="130" rx="10"/><circle cx="200" cy="150" r="92"/><circle cx="130" cy="200" r="58"/><circle cx="270" cy="200" r="58"/><path d="M200 300l-46-40M200 270l44-38" stroke="#111" stroke-width="12" stroke-linecap="round"/>${SPK(330, 60, 22)}`,
+        fire: `<path d="M200 30c26 70 110 110 110 210a110 110 0 0 1-220 0c0-60 40-90 52-140 20 34 22 58 40 74 6-56 2-100 18-144z"/><path d="M200 210c14 34 54 52 54 96a54 54 0 0 1-108 0c0-30 22-44 30-72 8 20 12 30 24 34 0-24-6-40 0-58z" fill="#111"/>${SPK(70, 80, 20)}`,
+        earth: `<path d="M20 340L150 110l70 120 40-60 120 170z"/><path d="M150 110l-34 60 22-8 12 22 16-20 20 6z" fill="#111"/><circle cx="320" cy="80" r="36"/>${SPK(70, 70, 18)}`,
+        metal: `<path d="M110 70h180l70 90-160 190L40 160z"/><path d="M40 160h320M110 70l50 90 40-90 40 90 50-90M160 160l40 190 40-190" stroke="#111" stroke-width="10" fill="none" stroke-linejoin="round"/>${SPK(345, 300, 22)}${SPK(60, 300, 16)}`,
+        water: `<path d="M200 30C250 110 300 160 300 230a100 100 0 0 1-200 0c0-70 50-120 100-200z"/><path d="M150 236a50 50 0 0 0 40 52" stroke="#111" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M40 360c30-24 60-24 90 0s60 24 90 0 60-24 90 0 30 16 50 0" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/>${SPK(70, 90, 20)}`
+    };
+    const EL_OF = ['wood', 'wood', 'fire', 'fire', 'earth', 'earth', 'metal', 'metal', 'water', 'water'];
+    const JOBS = EN ? [
+        { t: 'THE TREE', k: 'Yang Wood', type: 'The born leader who grows straight up', desc: 'You stand tall and like to lead. You hate being bossed around and do best when you set the direction yourself. Big plans suit you, small fussy work does not.', jobs: [['Founder · CEO', 'you were born to run the show'], ['Planner · Strategist', 'you see the big picture'], ['Teacher · Coach', 'you love helping people grow'], ['Architect', 'you like building things that last'], ['Public sector manager', 'steady ladder, room to lead']], avoid: 'Jobs where you just follow orders all day', tip: 'Bend a little, kiddo. Even big trees sway in the wind.' },
+        { t: 'THE VINE', k: 'Yin Wood', type: 'The charmer who climbs anything', desc: 'You are flexible and easy to like. You find your way around any obstacle and you have a good eye for pretty things. People open up to you.', jobs: [['Designer', 'your sense of beauty pays'], ['Counselor', 'people tell you everything'], ['Marketer', 'you know what people want'], ['Sales · Partnerships', 'you charm your way in'], ['Florist · Stylist', 'you make things lovely']], avoid: 'Lonely jobs with no people around', tip: 'Do not lean on others too much. Grow your own roots.' },
+        { t: 'THE SUN', k: 'Yang Fire', type: 'The spotlight that lights up the room', desc: 'You are bright, loud and warm. You shine when people are watching and you get bored fast in quiet corners. Your energy is your weapon.', jobs: [['Broadcaster · Creator', 'the camera loves you'], ['Instructor · Speaker', 'you light up a room'], ['PR · Promotion', 'you make anything sound exciting'], ['Event planner', 'you love a crowd'], ['Sales leader', 'your energy is contagious']], avoid: 'Repetitive desk work in a quiet room', tip: 'Shine, sure, but do not burn the people next to you.' },
+        { t: 'THE CANDLE', k: 'Yin Fire', type: 'The quiet flame that never goes out', desc: 'You are warm, focused and detailed. You do not need the spotlight, but you burn steadily until the job is done. People trust your care.', jobs: [['Researcher', 'you dig until you find it'], ['Programmer', 'you focus like a laser'], ['Writer', 'your words have warmth'], ['Chef · Baker', 'you care about every detail'], ['Nurse · Medical', 'you take care of people']], avoid: 'Noisy jobs where you must shout to be heard', tip: 'Do not burn yourself out lighting everyone else.' },
+        { t: 'THE MOUNTAIN', k: 'Yang Earth', type: 'The rock everyone leans on', desc: 'You are steady, patient and trustworthy. You do not move easily, which makes people feel safe around you. You are made for long, stable careers.', jobs: [['Public servant', 'stable suits you'], ['Banker · Finance', 'people trust you with money'], ['Real estate', 'you understand land and value'], ['Construction · Civil eng.', 'you build solid things'], ['Operations manager', 'you hold the team together']], avoid: 'Jobs that change every week', tip: 'Being steady is good. Being stubborn is not. Know the difference.' },
+        { t: 'THE FIELD', k: 'Yin Earth', type: 'The soil that helps everything grow', desc: 'You are caring and practical. You quietly take care of people and things, and you are great with numbers and details. Others bloom around you.', jobs: [['Teacher · Childcare', 'you help little ones grow'], ['Nurse · Caregiver', 'you are gentle and reliable'], ['Accountant', 'you never lose a penny'], ['HR · Admin', 'you look after everyone'], ['Restaurant owner', 'you love feeding people']], avoid: 'Cutthroat jobs where you must step on others', tip: 'Take care of yourself too, not just everyone else.' },
+        { t: 'THE SWORD', k: 'Yang Metal', type: 'The blade that cuts straight through', desc: 'You are bold, decisive and tough. You say what you mean and finish what you start. Rules and justice matter to you.', jobs: [['Police · Military', 'you protect and you do not flinch'], ['Engineer', 'you fix things for real'], ['Athlete · Trainer', 'you push your limits'], ['Surgeon', 'steady hands, quick decisions'], ['Lawyer · Prosecutor', 'you fight for what is right']], avoid: 'Vague jobs with no clear goal', tip: 'Sharp is good. Cutting people is not. Sheath it sometimes.' },
+        { t: 'THE JEWEL', k: 'Yin Metal', type: 'The polished gem with high standards', desc: 'You are refined, sensitive and a perfectionist. You notice what others miss and you care about how things look and feel. Quality over quantity.', jobs: [['Beauty · Fashion', 'your taste is your talent'], ['Financial analyst', 'you catch every number'], ['Jewelry · Crafts', 'you make precious things'], ['Editor', 'nothing slips past you'], ['Dentist', 'precision is your thing']], avoid: 'Rough, sloppy jobs with no attention to detail', tip: 'Not everything has to be perfect. Ninety percent is fine, sweetie.' },
+        { t: 'THE OCEAN', k: 'Yang Water', type: 'The wide sea that goes everywhere', desc: 'You think big, love freedom and adapt to anything. You get restless when stuck in one place. The world is your playground.', jobs: [['Trade · Global sales', 'you love going abroad'], ['Travel · Tourism', 'you never sit still'], ['Investor', 'you see the big waves coming'], ['Logistics', 'you keep things flowing'], ['Journalist', 'you chase every story']], avoid: 'Small cubicle jobs with fixed routines', tip: 'Flow, but do not drift. Pick a shore once in a while.' },
+        { t: 'THE RAIN', k: 'Yin Water', type: 'The gentle rain with sharp intuition', desc: 'You are intuitive, quiet and deep. You understand feelings without words and you have a creative streak. You do great work alone.', jobs: [['Therapist · Counselor', 'you read hearts'], ['Writer · Composer', 'your feelings become art'], ['Data analyst', 'you spot hidden patterns'], ['Pharmacist', 'calm, careful, precise'], ['Researcher', 'you love quiet deep work']], avoid: 'Loud, aggressive sales jobs', tip: 'Do not soak up everyone else\'s mood. Dry off once in a while.' }
+    ] : [
+        { t: 'THE TREE', k: '갑목 · 큰 나무형', type: '쭉쭉 뻗는 타고난 대장감', desc: '곧게 뻗은 큰 나무다. 남 밑에서 시키는 대로만 하면 답답해서 못 산다. 방향은 니가 정해야 신이 나는 사람이다.', jobs: [['창업가 · 대표', '판은 니가 깔아야 직성이 풀린다'], ['기획자 · 전략가', '큰 그림 그리는 건 타고났다'], ['교사 · 코치', '사람 키우는 재미를 안다'], ['건축가', '오래 남는 걸 짓는 게 좋다'], ['공무원 관리직', '안정적으로 올라가며 이끈다']], avoid: '하루 종일 시키는 것만 하는 일', tip: '좀 굽혀라, 이것아. 큰 나무도 바람엔 휘어야 안 부러진다.' },
+        { t: 'THE VINE', k: '을목 · 덩굴꽃형', type: '어디든 타고 오르는 인싸', desc: '부드럽고 정이 많아 사람들이 금방 마음을 연다. 막히면 돌아가는 요령이 있고 예쁜 걸 보는 눈이 있다.', jobs: [['디자이너', '보는 눈이 밥 먹여 준다'], ['상담사', '사람들이 니 앞에선 술술 털어놓는다'], ['마케터', '사람들이 뭘 좋아하는지 안다'], ['영업 · 제휴', '넉살로 문을 연다'], ['플로리스트 · 스타일리스트', '뭐든 예쁘게 만든다']], avoid: '사람 없이 혼자 처박혀 하는 일', tip: '남한테 너무 기대지 마라. 니 뿌리도 좀 내려라.' },
+        { t: 'THE SUN', k: '병화 · 태양형', type: '있으면 무조건 분위기 살리는 스타', desc: '밝고 시끄럽고 따뜻하다. 사람들이 봐 줘야 빛이 나고 조용한 구석에선 금방 시든다. 에너지가 니 무기다.', jobs: [['방송인 · 유튜버', '카메라가 니를 좋아한다'], ['강사 · 연설가', '말 한마디에 분위기가 산다'], ['홍보 · PR', '뭐든 신나 보이게 만든다'], ['행사 기획', '사람 북적이는 데서 날아다닌다'], ['영업팀장', '니 기운이 옮는다']], avoid: '조용한 방에서 반복만 하는 사무직', tip: '빛나는 건 좋은데 옆 사람 태우지는 마라.' },
+        { t: 'THE CANDLE', k: '정화 · 촛불형', type: '꺼지지 않는 조용한 불꽃', desc: '따뜻하고 꼼꼼하고 한 번 꽂히면 끝을 본다. 무대 위 주인공은 아니어도 끝까지 타오르는 사람이라 다들 믿고 맡긴다.', jobs: [['연구원', '찾을 때까지 판다'], ['프로그래머', '집중력 하나는 레이저다'], ['작가', '글에 온기가 있다'], ['요리사 · 제빵사', '작은 것 하나까지 챙긴다'], ['간호사 · 의료인', '사람 돌보는 게 몸에 뱄다']], avoid: '목소리 큰 놈이 이기는 시끄러운 일', tip: '남들 밝혀 주다가 니가 다 타 버리지 마라.' },
+        { t: 'THE MOUNTAIN', k: '무토 · 큰 산형', type: '다들 기대는 듬직한 바위', desc: '묵직하고 참을성 있고 믿음직하다. 쉽게 안 흔들려서 옆에 있으면 사람들이 안심한다. 길게 가는 안정적인 일이 딱이다.', jobs: [['공무원', '안정이 니 체질이다'], ['은행원 · 금융', '돈 맡기기 딱 좋은 얼굴이다'], ['부동산', '땅이랑 값어치를 볼 줄 안다'], ['건설 · 토목', '튼튼한 걸 짓는다'], ['경영 관리', '팀을 붙잡아 준다']], avoid: '매주 판이 바뀌는 정신없는 일', tip: '듬직한 건 좋은데 고집은 다르다. 구분해라.' },
+        { t: 'THE FIELD', k: '기토 · 논밭형', type: '뭐든 키워 내는 비옥한 땅', desc: '챙겨 주는 게 몸에 밴 사람이다. 조용히 사람이랑 살림을 돌보고 숫자랑 꼼꼼한 일에도 강하다. 니 옆에선 다들 잘 큰다.', jobs: [['교사 · 보육교사', '어린것들 키우는 재주가 있다'], ['간호사 · 요양보호사', '손길이 따뜻하고 믿음직하다'], ['회계사 · 경리', '돈 한 푼 안 샌다'], ['인사 · 총무', '다들 챙겨 준다'], ['식당 사장', '밥 먹이는 게 낙이다']], avoid: '남 밟고 올라가야 하는 살벌한 일', tip: '남만 챙기지 말고 니 몸도 좀 챙겨라.' },
+        { t: 'THE SWORD', k: '경금 · 무쇠형', type: '한 번에 끊어 내는 칼', desc: '화끈하고 결단력 있고 깡이 세다. 할 말은 하고 시작한 건 끝낸다. 원칙이랑 정의가 중요한 사람이다.', jobs: [['경찰 · 군인', '지키는 데 겁이 없다'], ['엔지니어', '고칠 건 확실하게 고친다'], ['운동선수 · 트레이너', '한계를 밀어붙인다'], ['외과의사', '손 안 떨고 결정 빠르다'], ['변호사 · 검사', '옳은 걸 위해 싸운다']], avoid: '목표가 흐릿하고 애매한 일', tip: '날 선 건 좋은데 사람까지 베지는 마라. 가끔은 칼집에 넣어라.' },
+        { t: 'THE JEWEL', k: '신금 · 보석형', type: '반짝반짝 깐깐한 완벽주의자', desc: '세련되고 예민하고 완벽주의다. 남들 못 보는 걸 잡아내고 보기 좋은 게 중요하다. 많이보다 제대로가 니 방식이다.', jobs: [['뷰티 · 패션', '감각이 곧 재능이다'], ['금융 분석가', '숫자 하나 안 놓친다'], ['보석 · 공예', '귀한 걸 만든다'], ['편집자', '틀린 거 하나도 안 넘어간다'], ['치과의사', '섬세함이 니 무기다']], avoid: '대충대충 막 하는 거친 일', tip: '다 완벽할 필요 없다. 구십 점이면 충분하다, 이것아.' },
+        { t: 'THE OCEAN', k: '임수 · 바다형', type: '어디든 흘러가는 넓은 바다', desc: '스케일이 크고 자유로운 걸 좋아하고 어디서든 적응한다. 한곳에 묶여 있으면 몸이 근질거린다. 세상이 니 놀이터다.', jobs: [['무역 · 해외영업', '외국 나가는 게 신난다'], ['여행업', '가만히 못 있는다'], ['투자자', '큰 파도를 먼저 본다'], ['물류 · 유통', '막힌 걸 흐르게 한다'], ['기자', '이야기만 보면 쫓아간다']], avoid: '칸막이 안에서 똑같은 일만 하는 자리', tip: '흘러가는 건 좋은데 떠내려가지는 마라. 가끔은 정박해라.' },
+        { t: 'THE RAIN', k: '계수 · 단비형', type: '촉 좋은 조용한 단비', desc: '직감이 좋고 조용하고 속이 깊다. 말 안 해도 마음을 알아채고 창작하는 재주가 있다. 혼자 파고드는 일에서 빛난다.', jobs: [['심리상담사', '사람 마음을 읽는다'], ['작가 · 작곡가', '감정이 작품이 된다'], ['데이터 분석가', '숨은 패턴을 찾아낸다'], ['약사', '차분하고 꼼꼼하다'], ['연구원', '조용히 깊게 파는 게 좋다']], avoid: '밀어붙여야 하는 시끄러운 영업', tip: '남 기분까지 다 흡수하지 마라. 가끔은 말려라.' }
+    ];
+    const JL = EN ? { brand: 'ZAPPYING · CAREER', top: 'BEST FITS', avoid: 'Not for you', granny: 'Granny says', err: 'Enter your birthday', file: 'zap-career-card', shareT: 'My career card', shareX: 'Find yours at ZAP LUCK' }
+        : { brand: 'ZAPPYING · 천직 카드', top: '찰떡 직업', avoid: '안 맞는 일', granny: '할매 왈', err: '생년월일을 골라 주세요', file: 'zap-job-card', shareT: '내 천직 카드', shareX: 'ZAP LUCK에서 내 천직도 봐 보세요' };
+    const jobURL = k => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">${JOB_ART[k]}</svg>`);
+
+    async function drawJob(cv, j, el) {
+        const ctx = cv.getContext('2d');
+        frame(ctx);
+        ctx.fillStyle = '#111'; ctx.textBaseline = 'alphabetic';
+        ctx.font = '900 32px ' + FF; ctx.textAlign = 'left'; ctx.fillText(JL.brand, 80, 104);
+        panel(ctx, 140, 520);
+        try { const img = await loadImg(jobURL(el)); ctx.drawImage(img, 320, 170, 440, 440); } catch (e) { }
+        ctx.fillStyle = '#111'; ctx.textAlign = 'left';
+        ctx.font = '900 92px ' + FF; ctx.fillText(j.t, 76, 768);
+        ctx.font = '800 36px ' + FF; ctx.fillStyle = '#555'; ctx.fillText(j.k, 80, 820);
+        ctx.fillStyle = '#111'; ctx.font = '800 40px ' + FF;
+        wrap(ctx, j.type, W - 160, 2).forEach((l, i) => ctx.fillText(l, 80, 890 + i * 54));
+        ctx.fillRect(80, 960, W - 160, 4);
+        ctx.font = '900 30px ' + FF; ctx.fillText(JL.top, 80, 1018);
+        j.jobs.slice(0, 3).forEach((x, i) => {
+            const y = 1080 + i * 78;
+            ctx.save(); rr(ctx, 80, y - 50, 64, 64, 18); ctx.fillStyle = '#111'; ctx.fill(); ctx.restore();
+            ctx.fillStyle = '#fff'; ctx.font = '900 34px ' + FF; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), 112, y - 6);
+            ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.font = '900 44px ' + FF;
+            let t = x[0]; while (ctx.measureText(t).width > W - 260 && t.length > 2) t = t.slice(0, -1); ctx.fillText(t, 170, y - 2);
+        });
+        ctx.font = '700 30px ' + FF; ctx.fillStyle = '#555'; ctx.fillText(JL.avoid + ': ' + j.avoid, 80, 1340, W - 160);
+        ctx.save(); rr(ctx, 70, 1380, W - 140, 150, 34); ctx.fillStyle = '#111'; ctx.fill(); ctx.clip(); ctx.fillStyle = grainPattern(ctx); ctx.fillRect(70, 1380, W - 140, 150); ctx.restore();
+        ctx.fillStyle = '#fff'; ctx.font = '700 26px ' + FF; ctx.fillText(JL.granny, 110, 1428);
+        ctx.font = '800 34px ' + FF; wrap(ctx, j.tip, W - 220, 2).forEach((l, i) => ctx.fillText(l, 110, 1478 + i * 44));
+        ctx.fillStyle = '#111'; ctx.font = '700 24px ' + FF; ctx.textAlign = 'center'; ctx.fillText(L.site, W / 2, H - 38);
+    }
+
+    function jobTool() {
+        const ys = $('l-y'), ms = $('l-m'), ds = $('l-d'), cv = $('l-card'), flip = $('l-flip'), msg = $('l-msg');
+        let cur = null;
+        const val = () => ys.value && ms.value && ds.value ? ys.value + '-' + String(ms.value).padStart(2, '0') + '-' + String(ds.value).padStart(2, '0') : '';
+        function fillDays() {
+            const keepD = ds.value, n = new Date(+ys.value || 2000, +ms.value || 1, 0).getDate();
+            ds.innerHTML = '<option value="">' + ds.options[0].textContent + '</option>' + Array.from({ length: n }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + (EN ? '' : '일') + '</option>').join('');
+            if (keepD && +keepD <= n) ds.value = keepD;
+        }
+        fillDays();
+        try { const v = localStorage.getItem('zapluck-birth'); if (v) { const [y, m, d] = v.split('-').map(Number); ys.value = y; ms.value = m; fillDays(); ds.value = d; } } catch (e) { }
+        const fontsReady = (document.fonts ? Promise.all(['900', '800', '700'].map(w => document.fonts.load(w + ' 40px "Noto Sans KR"'))) : Promise.resolve()).catch(() => { });
+        async function render() {
+            const bd = parse(val()); await fontsReady;
+            flip.classList.remove('back');
+            const valid = bd && bd <= today();
+            $('l-save').disabled = $('l-share').disabled = !valid; $('l-hint').hidden = !valid;
+            if (!valid) { cur = null; await drawBack(cv); return; }
+            const s = dayGZ(bd).s, j = JOBS[s];
+            cur = j;
+            await drawJob(cv, j, EL_OF[s]);
+            flip.classList.remove('deal'); void flip.offsetWidth; flip.classList.add('deal');
+            $('j-bname').textContent = j.t + ' · ' + j.k;
+            $('j-head').textContent = j.type;
+            $('j-desc').textContent = j.desc;
+            $('j-list').innerHTML = j.jobs.map((x, i) => '<div class="dm"><div class="dm-h"><b>' + (i + 1) + '. ' + esc(x[0]) + '</b></div><p>' + esc(x[1]) + '</p></div>').join('');
+            $('j-avoid').textContent = JL.avoid + ': ' + j.avoid;
+            $('j-tip').textContent = JL.granny + ': ' + j.tip;
+        }
+        function turn() { if (!cur) return; flip.classList.remove('deal'); flip.classList.toggle('back'); $('l-out').scrollTop = 0; }
+        flip.addEventListener('click', turn);
+        flip.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
+        const blob = () => new Promise(ok => cv.toBlob(ok, 'image/png'));
+        const fname = () => JL.file + '.png';
+        function flash(t) { msg.textContent = t; msg.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { msg.hidden = true; }, 2200); }
+        const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        $('l-save').addEventListener('click', async () => {
+            if (!cur) return; const bl = await blob();
+            if (iOS) {
+                const file = new File([bl], fname(), { type: 'image/png' });
+                try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+                const w = window.open(URL.createObjectURL(bl), '_blank'); if (w) { flash(L.hold); return; }
+            }
+            const x = document.createElement('a'); x.href = URL.createObjectURL(bl); x.download = fname(); document.body.appendChild(x); x.click(); x.remove(); setTimeout(() => URL.revokeObjectURL(x.href), 4000);
+        });
+        $('l-share').addEventListener('click', async () => {
+            if (!cur) return;
+            const url = location.origin + location.pathname, bl = await blob(), file = new File([bl], fname(), { type: 'image/png' });
+            try {
+                if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: JL.shareT, text: JL.shareX + ' ' + url }); return; }
+                if (navigator.share) { await navigator.share({ title: JL.shareT, text: JL.shareX, url }); return; }
+            } catch (e) { if (e && e.name === 'AbortError') return; }
+            try { await navigator.clipboard.writeText(url); flash(L.copied); } catch (e) { }
+        });
+        ys.addEventListener('change', () => { fillDays(); render(); });
+        ms.addEventListener('change', () => { fillDays(); render(); });
+        ds.addEventListener('change', render);
+        render();
+    }
+
+    const TOOL = document.body.dataset.tool;
+    if (TOOL === 'match') matchTool(); else if (TOOL === 'job') jobTool(); else cardTool();
 })();
 
 function applyThemeIcon() { }

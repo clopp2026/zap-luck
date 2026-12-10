@@ -173,6 +173,25 @@
         .ex-st { font-size:12.5px; margin-top:2px; } .ex-st .good { color:var(--em); font-weight:600; }
         .bar .bad { color:var(--warn); } .bar .good { color:var(--em); }
         @media (max-width:340px) { .actions { gap:6px; } .icon-btn { width:34px; height:34px; } .lang span, .lang a { padding:4px 7px; } .logo { gap:8px; } }
+        /* 5개 탭 · 가리기 */
+        .tools.t5 { grid-template-columns:repeat(5,minmax(0,1fr)); }
+        @media (max-width:640px) { .tools.t5 { grid-template-columns:repeat(3,minmax(0,1fr)); } .tools.t5 .tl { font-size:12px; padding:9px 1px; } }
+        .bl-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:16px 0 12px; }
+        .bl-seg { display:flex; gap:6px; flex-wrap:wrap; }
+        .bl-seg button { padding:9px 14px; border-radius:999px; border:2px solid #111; background:#fff; color:#111; font:800 13px 'Noto Sans KR',sans-serif; cursor:pointer; }
+        .bl-seg button.on { background:#111; color:#fff; }
+        .bl-str { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; }
+        .bl-str input { width:120px; accent-color:#111; }
+        .bl-str.off { opacity:.35; pointer-events:none; }
+        .bl-acts { display:flex; gap:6px; margin-left:auto; }
+        .bl-ib { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; border:2px solid #111; background:#fff; color:#111; font:800 13px 'Noto Sans KR',sans-serif; cursor:pointer; }
+        .bl-ib:disabled { opacity:.35; cursor:default; }
+        .bl-stage { position:relative; margin:0 auto; border:3px solid #111; border-radius:14px; overflow:hidden; background:#eee; touch-action:none; user-select:none; -webkit-user-select:none; }
+        .bl-stage canvas { display:block; width:100%; height:100%; cursor:crosshair; touch-action:none; }
+        .bl-sel { position:absolute; border:2px dashed #fff; outline:2px dashed #111; background:rgba(0,0,0,.15); pointer-events:none; }
+        .bl-hint { text-align:center; font-size:13px; font-weight:800; margin:10px 0 14px; display:flex; justify-content:center; gap:6px; align-items:center; }
+        .bl-btns { grid-template-columns:2fr 1fr!important; }
+        @media (max-width:640px) { .bl-acts { margin-left:0; } .bl-str input { width:100px; } .bl-btns { grid-template-columns:1fr!important; } }
         .tools.t4 { grid-template-columns:repeat(4,1fr); }
         .calcgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px; align-items:start; }
         .form { display:grid; gap:14px; }
@@ -369,6 +388,7 @@
   .mt-row { gap:3px; } .mt-row span { min-width:22px; font-size:13px; }
 }
 .tools.t2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.tools.t3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
     </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem('zapip-theme')==='dark')document.documentElement.classList.add('inv')}catch(e){}</script>
@@ -476,7 +496,7 @@ input[type=checkbox]:checked::after{content:'';width:5px;height:10px;border:soli
         </section>
 
         <section class="card toolcard lk" aria-label="ZAP LUCK">
-            <nav class="tools t2"><a class="tl on" href="./"><i class="fa-solid fa-sun"></i>오늘의 운세</a><a class="tl" href="match/"><i class="fa-solid fa-heart"></i>이름 궁합</a></nav>
+            <nav class="tools t3"><a class="tl on" href="./"><i class="fa-solid fa-sun"></i>오늘의 운세</a><a class="tl" href="match/"><i class="fa-solid fa-heart"></i>이름 궁합</a><a class="tl" href="job/"><i class="fa-solid fa-briefcase"></i>직업 추천</a></nav>
             <div class="lk-form">
                 <div class="f"><span>생년월일 (양력)</span>
                     <div class="lk-ymd">
@@ -532,7 +552,7 @@ input[type=checkbox]:checked::after{content:'';width:5px;height:10px;border:soli
     </main>
 
     <footer class="zf"><div class="zw"><span>© 2026 ZAPPYING</span><a href="https://zappying.com/privacy-ko.html">개인정보처리방침</a></div></footer>
-    <script src="luck.js?v=7"></script>
+    <script src="luck.js?v=8"></script>
 <script>function toggleTheme(){var r=document.documentElement,d=!r.classList.contains('inv');r.classList.toggle('inv',d);try{localStorage.setItem('zapip-theme',d?'dark':'light')}catch(e){}}function applyThemeIcon(){}</script>
 </body>
 </html>
