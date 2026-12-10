@@ -881,17 +881,20 @@
         return 'push';
     }
     const shortK = j => EN ? j.t.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : j.k.split('·').pop().trim();
-    function combo(sb, sn) {
+    function shuffled(arr, seed) {
+        const a = arr.slice(); let h = seed || 1;
+        for (let i = a.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; const k = h % (i + 1); [a[i], a[k]] = [a[k], a[i]]; }
+        return a;
+    }
+    function combo(sb, sn, name) {
         const j = JOBS[sb];
         if (sn < 0) return { j, list: j.jobs.map(x => [x[0], x[1], 0]), k: j.k, tip: j.tip };
-        const n = JOBS[sn];
-        let list;
-        if (sn === sb) list = j.jobs.map(x => [x[0], x[1], 0]);
-        else {
-            const nj = n.jobs.filter(x => !j.jobs.some(y => y[0] === x[0]));
-            list = [[...j.jobs[0], 0], [...nj[0], 1], [...j.jobs[1], 0], [...nj[1], 1], [...j.jobs[2], 0]];
-        }
-        return { j, n, list, k: JL.x(shortK(j), shortK(n)), tip: REL[relation(sb, sn)] };
+        const h = hash(name.replace(/\s/g, '').toLowerCase() + '|' + sb);
+        const n = JOBS[sn === sb ? sb ^ 1 : sn];
+        const mine = shuffled(j.jobs, h).slice(0, 3).map(x => [x[0], x[1], 0]);
+        const theirs = shuffled(n.jobs.filter(x => !j.jobs.some(y => y[0] === x[0])), h ^ 0x9e3779b9).slice(0, 2).map(x => [x[0], x[1], 1]);
+        const list = shuffled(mine.concat(theirs), h >>> 7);
+        return { j, n, list, k: JL.x(shortK(j), shortK(JOBS[sn])), tip: REL[relation(sb, sn)] };
     }
     const jobURL = k => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">${JOB_ART[k]}</svg>`);
 
@@ -942,14 +945,14 @@
             const valid = bd && bd <= today();
             $('l-save').disabled = $('l-share').disabled = !valid; $('l-hint').hidden = !valid;
             if (!valid) { cur = null; await drawBack(cv); return; }
-            const s = dayGZ(bd).s, r = combo(s, nameIdx(nm.value)), j = r.j;
+            const s = dayGZ(bd).s, r = combo(s, nameIdx(nm.value), nm.value), j = r.j;
             cur = r;
             await drawJob(cv, r, EL_OF[s]);
             flip.classList.remove('deal'); void flip.offsetWidth; flip.classList.add('deal');
             $('j-bname').textContent = j.t + ' · ' + r.k;
             $('j-head').textContent = j.type;
             $('j-desc').textContent = j.desc + (r.n ? ' ' + (EN ? 'Your name adds ' + r.n.t + ': ' : '이름엔 ' + shortK(r.n) + ' 기운이 있다. ') + r.n.type + (EN ? '.' : '.') : '');
-            $('j-list').innerHTML = r.list.map((x, i) => '<div class="dm"><div class="dm-h"><b>' + (i + 1) + '. ' + esc(x[0]) + '</b>' + (r.n && r.n !== j ? '<span class="st">' + (x[2] ? JL.fromN : JL.fromB) + '</span>' : '') + '</div><p>' + esc(x[1]) + '</p></div>').join('');
+            $('j-list').innerHTML = r.list.map((x, i) => '<div class="dm"><div class="dm-h"><b>' + (i + 1) + '. ' + esc(x[0]) + '</b>' + (r.n ? '<span class="st">' + (x[2] ? JL.fromN : JL.fromB) + '</span>' : '') + '</div><p>' + esc(x[1]) + '</p></div>').join('');
             $('j-avoid').textContent = JL.avoid + ': ' + j.avoid;
             $('j-tip').textContent = JL.granny + ': ' + r.tip + (r.n ? ' ' + j.tip : '');
         }
