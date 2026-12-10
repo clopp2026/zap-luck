@@ -846,11 +846,57 @@
         { t: 'THE OCEAN', k: '임수 · 바다형', type: '어디든 흘러가는 넓은 바다', desc: '스케일이 크고 자유로운 걸 좋아하고 어디서든 적응한다. 한곳에 묶여 있으면 몸이 근질거린다. 세상이 니 놀이터다.', jobs: [['무역 · 해외영업', '외국 나가는 게 신난다'], ['여행업', '가만히 못 있는다'], ['투자자', '큰 파도를 먼저 본다'], ['물류 · 유통', '막힌 걸 흐르게 한다'], ['기자', '이야기만 보면 쫓아간다']], avoid: '칸막이 안에서 똑같은 일만 하는 자리', tip: '흘러가는 건 좋은데 떠내려가지는 마라. 가끔은 정박해라.' },
         { t: 'THE RAIN', k: '계수 · 단비형', type: '촉 좋은 조용한 단비', desc: '직감이 좋고 조용하고 속이 깊다. 말 안 해도 마음을 알아채고 창작하는 재주가 있다. 혼자 파고드는 일에서 빛난다.', jobs: [['심리상담사', '사람 마음을 읽는다'], ['작가 · 작곡가', '감정이 작품이 된다'], ['데이터 분석가', '숨은 패턴을 찾아낸다'], ['약사', '차분하고 꼼꼼하다'], ['연구원', '조용히 깊게 파는 게 좋다']], avoid: '밀어붙여야 하는 시끄러운 영업', tip: '남 기분까지 다 흡수하지 마라. 가끔은 말려라.' }
     ];
-    const JL = EN ? { brand: 'ZAPPYING · CAREER', top: 'BEST FITS', avoid: 'Not for you', granny: 'Granny says', err: 'Enter your birthday', file: 'zap-career-card', shareT: 'My career card', shareX: 'Find yours at ZAP LUCK' }
-        : { brand: 'ZAPPYING · 천직 카드', top: '찰떡 직업', avoid: '안 맞는 일', granny: '할매 왈', err: '생년월일을 골라 주세요', file: 'zap-job-card', shareT: '내 천직 카드', shareX: 'ZAP LUCK에서 내 천직도 봐 보세요' };
+    const JL = EN ? { fromB: 'birthday', fromN: 'name', x: (a, b) => a + ' × name: ' + b, brand: 'ZAPPYING · CAREER', top: 'BEST FITS', avoid: 'Not for you', granny: 'Granny says', err: 'Enter your birthday', file: 'zap-career-card', shareT: 'My career card', shareX: 'Find yours at ZAP LUCK' }
+        : { fromB: '기질', fromN: '이름', x: (a, b) => a + ' × 이름 ' + b, brand: 'ZAPPYING · 천직 카드', top: '찰떡 직업', avoid: '안 맞는 일', granny: '할매 왈', err: '생년월일을 골라 주세요', file: 'zap-job-card', shareT: '내 천직 카드', shareX: 'ZAP LUCK에서 내 천직도 봐 보세요' };
+    const REL = EN ? {
+        same: 'Double the stubborn. Dig one well and you will strike gold.',
+        boost: 'Your name pushes your nature forward. Lucky combo, kiddo.',
+        flow: 'Your talent flows toward your name. A second career could work too.',
+        hold: 'Your name keeps you in check. Annoying, but it is good for you.',
+        push: 'Your nature overpowers your name. Do what you want, you will anyway.'
+    } : {
+        same: '고집이 두 배다. 한 우물만 파면 대박 난다.',
+        boost: '이름이 니 기질을 밀어준다. 복 받은 조합이다, 이것아.',
+        flow: '니 재주가 이름 쪽으로 흘러간다. 투잡도 노려볼 만하다.',
+        hold: '이름이 니 기질을 꽉 잡아 준다. 답답해도 그게 약이다.',
+        push: '기질이 이름을 눌러 버린다. 하고 싶은 거 해라, 말려도 안 듣겠지.'
+    };
+    const ELI = { wood: 0, fire: 1, earth: 2, metal: 3, water: 4 };
+    function nameIdx(name) {
+        name = (name || '').replace(/\s/g, ''); if (!name) return -1;
+        let t = 0, ok = 0;
+        for (const ch of name) {
+            const k = typeof strokes === 'function' ? strokes(ch) : null;
+            if (k != null) { t += k; ok++; }
+            else if (/[a-z]/i.test(ch)) { t += ch.toLowerCase().charCodeAt(0) - 96; ok++; }
+        }
+        return ok ? (t + 9) % 10 : -1;
+    }
+    function relation(sb, sn) {
+        const b = ELI[EL_OF[sb]], n = ELI[EL_OF[sn]];
+        if (b === n) return 'same';
+        if ((n + 1) % 5 === b) return 'boost';
+        if ((b + 1) % 5 === n) return 'flow';
+        if ((n + 2) % 5 === b) return 'hold';
+        return 'push';
+    }
+    const shortK = j => EN ? j.t.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : j.k.split('·').pop().trim();
+    function combo(sb, sn) {
+        const j = JOBS[sb];
+        if (sn < 0) return { j, list: j.jobs.map(x => [x[0], x[1], 0]), k: j.k, tip: j.tip };
+        const n = JOBS[sn];
+        let list;
+        if (sn === sb) list = j.jobs.map(x => [x[0], x[1], 0]);
+        else {
+            const nj = n.jobs.filter(x => !j.jobs.some(y => y[0] === x[0]));
+            list = [[...j.jobs[0], 0], [...nj[0], 1], [...j.jobs[1], 0], [...nj[1], 1], [...j.jobs[2], 0]];
+        }
+        return { j, n, list, k: JL.x(shortK(j), shortK(n)), tip: REL[relation(sb, sn)] };
+    }
     const jobURL = k => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">${JOB_ART[k]}</svg>`);
 
-    async function drawJob(cv, j, el) {
+    async function drawJob(cv, r, el) {
+        const j = r.j;
         const ctx = cv.getContext('2d');
         frame(ctx);
         ctx.fillStyle = '#111'; ctx.textBaseline = 'alphabetic';
@@ -859,12 +905,12 @@
         try { const img = await loadImg(jobURL(el)); ctx.drawImage(img, 320, 170, 440, 440); } catch (e) { }
         ctx.fillStyle = '#111'; ctx.textAlign = 'left';
         ctx.font = '900 92px ' + FF; ctx.fillText(j.t, 76, 768);
-        ctx.font = '800 36px ' + FF; ctx.fillStyle = '#555'; ctx.fillText(j.k, 80, 820);
+        ctx.font = '800 36px ' + FF; ctx.fillStyle = '#555'; ctx.fillText(r.k, 80, 820, W - 160);
         ctx.fillStyle = '#111'; ctx.font = '800 40px ' + FF;
         wrap(ctx, j.type, W - 160, 2).forEach((l, i) => ctx.fillText(l, 80, 890 + i * 54));
         ctx.fillRect(80, 960, W - 160, 4);
         ctx.font = '900 30px ' + FF; ctx.fillText(JL.top, 80, 1018);
-        j.jobs.slice(0, 3).forEach((x, i) => {
+        r.list.slice(0, 3).forEach((x, i) => {
             const y = 1080 + i * 78;
             ctx.save(); rr(ctx, 80, y - 50, 64, 64, 18); ctx.fillStyle = '#111'; ctx.fill(); ctx.restore();
             ctx.fillStyle = '#fff'; ctx.font = '900 34px ' + FF; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), 112, y - 6);
@@ -874,12 +920,12 @@
         ctx.font = '700 30px ' + FF; ctx.fillStyle = '#555'; ctx.fillText(JL.avoid + ': ' + j.avoid, 80, 1340, W - 160);
         ctx.save(); rr(ctx, 70, 1380, W - 140, 150, 34); ctx.fillStyle = '#111'; ctx.fill(); ctx.clip(); ctx.fillStyle = grainPattern(ctx); ctx.fillRect(70, 1380, W - 140, 150); ctx.restore();
         ctx.fillStyle = '#fff'; ctx.font = '700 26px ' + FF; ctx.fillText(JL.granny, 110, 1428);
-        ctx.font = '800 34px ' + FF; wrap(ctx, j.tip, W - 220, 2).forEach((l, i) => ctx.fillText(l, 110, 1478 + i * 44));
+        ctx.font = '800 34px ' + FF; wrap(ctx, r.tip, W - 220, 2).forEach((l, i) => ctx.fillText(l, 110, 1478 + i * 44));
         ctx.fillStyle = '#111'; ctx.font = '700 24px ' + FF; ctx.textAlign = 'center'; ctx.fillText(L.site, W / 2, H - 38);
     }
 
     function jobTool() {
-        const ys = $('l-y'), ms = $('l-m'), ds = $('l-d'), cv = $('l-card'), flip = $('l-flip'), msg = $('l-msg');
+        const nm = $('j-name'), ys = $('l-y'), ms = $('l-m'), ds = $('l-d'), cv = $('l-card'), flip = $('l-flip'), msg = $('l-msg');
         let cur = null;
         const val = () => ys.value && ms.value && ds.value ? ys.value + '-' + String(ms.value).padStart(2, '0') + '-' + String(ds.value).padStart(2, '0') : '';
         function fillDays() {
@@ -896,16 +942,16 @@
             const valid = bd && bd <= today();
             $('l-save').disabled = $('l-share').disabled = !valid; $('l-hint').hidden = !valid;
             if (!valid) { cur = null; await drawBack(cv); return; }
-            const s = dayGZ(bd).s, j = JOBS[s];
-            cur = j;
-            await drawJob(cv, j, EL_OF[s]);
+            const s = dayGZ(bd).s, r = combo(s, nameIdx(nm.value)), j = r.j;
+            cur = r;
+            await drawJob(cv, r, EL_OF[s]);
             flip.classList.remove('deal'); void flip.offsetWidth; flip.classList.add('deal');
-            $('j-bname').textContent = j.t + ' · ' + j.k;
+            $('j-bname').textContent = j.t + ' · ' + r.k;
             $('j-head').textContent = j.type;
-            $('j-desc').textContent = j.desc;
-            $('j-list').innerHTML = j.jobs.map((x, i) => '<div class="dm"><div class="dm-h"><b>' + (i + 1) + '. ' + esc(x[0]) + '</b></div><p>' + esc(x[1]) + '</p></div>').join('');
+            $('j-desc').textContent = j.desc + (r.n ? ' ' + (EN ? 'Your name adds ' + r.n.t + ': ' : '이름엔 ' + shortK(r.n) + ' 기운이 있다. ') + r.n.type + (EN ? '.' : '.') : '');
+            $('j-list').innerHTML = r.list.map((x, i) => '<div class="dm"><div class="dm-h"><b>' + (i + 1) + '. ' + esc(x[0]) + '</b>' + (r.n && r.n !== j ? '<span class="st">' + (x[2] ? JL.fromN : JL.fromB) + '</span>' : '') + '</div><p>' + esc(x[1]) + '</p></div>').join('');
             $('j-avoid').textContent = JL.avoid + ': ' + j.avoid;
-            $('j-tip').textContent = JL.granny + ': ' + j.tip;
+            $('j-tip').textContent = JL.granny + ': ' + r.tip + (r.n ? ' ' + j.tip : '');
         }
         function turn() { if (!cur) return; flip.classList.remove('deal'); flip.classList.toggle('back'); $('l-out').scrollTop = 0; }
         flip.addEventListener('click', turn);
@@ -935,6 +981,7 @@
         ys.addEventListener('change', () => { fillDays(); render(); });
         ms.addEventListener('change', () => { fillDays(); render(); });
         ds.addEventListener('change', render);
+        let nt; nm.addEventListener('input', () => { clearTimeout(nt); nt = setTimeout(render, 350); });
         render();
     }
 
