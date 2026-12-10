@@ -23,7 +23,7 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "ZAP LUCK - Career match", "url": "https://luck.zappying.com/en/job/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "inLanguage": "en", "description": "Enter your birthday and name and get 5 jobs that fit your born temperament and name energy on a black-and-white card. 10 types like The Tree, The Sun and The Jewel, jobs to avoid, and a blunt word from Granny. Save and share it.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isPartOf": {"@type": "WebSite", "name": "ZAPPYING", "url": "https://zappying.com/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How are the jobs picked?", "acceptedAnswer": {"@type": "Answer", "text": "We find your day stem from your birthday. Each of the 10 stems has a temperament and a set of jobs that fit it. The same birthday always gets the same result."}}, {"@type": "Question", "name": "How is my name used?", "acceptedAnswer": {"@type": "Answer", "text": "Each letter gets a value (a=1 … z=26, or stroke counts for Korean). The last digit of the total picks an element. The name is optional."}}, {"@type": "Question", "name": "Does it change every day?", "acceptedAnswer": {"@type": "Answer", "text": "No. Unlike the daily fortune, it is based on your birthday and name, so it stays the same."}}, {"@type": "Question", "name": "Is my birthday stored?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing is sent to a server. If you turned on \"Remember on this device\" in the daily fortune, that birthday fills in automatically."}}, {"@type": "Question", "name": "Should I take it seriously?", "acceptedAnswer": {"@type": "Answer", "text": "It is just for fun. For real career choices, look at your interests, aptitude tests and real experience."}}]}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "ZAP LUCK - Career match", "url": "https://luck.zappying.com/en/job/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "inLanguage": "en", "description": "Enter your birthday and name and get 5 jobs that fit your born temperament and name energy on a black-and-white card. 10 types like The Tree, The Sun and The Jewel, jobs to avoid, and a blunt word from Granny. Save and share it.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isPartOf": {"@type": "WebSite", "name": "ZAPPYING", "url": "https://zappying.com/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How are the jobs picked?", "acceptedAnswer": {"@type": "Answer", "text": "We count the elements in your year, month and day pillars (the month branch counts double) and find your chart type from how they relate to your day stem. You get 2 jobs from your chart, 2 from your nature and 1 that fills your missing element. Birth time is not used."}}, {"@type": "Question", "name": "How is my name used?", "acceptedAnswer": {"@type": "Answer", "text": "Each letter gets a value (a=1 … z=26, or stroke counts for Korean). The last digit of the total picks an element. The name is optional."}}, {"@type": "Question", "name": "Does it change every day?", "acceptedAnswer": {"@type": "Answer", "text": "No. Unlike the daily fortune, it is based on your birthday and name, so it stays the same."}}, {"@type": "Question", "name": "Is my birthday stored?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing is sent to a server. If you turned on \"Remember on this device\" in the daily fortune, that birthday fills in automatically."}}, {"@type": "Question", "name": "Should I take it seriously?", "acceptedAnswer": {"@type": "Answer", "text": "It is just for fun. For real career choices, look at your interests, aptitude tests and real experience."}}]}]}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -389,6 +389,12 @@
 }
 .tools.t2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .tools.t3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.jfive { display:grid; gap:6px; margin:10px 0 12px; }
+.jf-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:6px; }
+.jf-row span { display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 2px; border-radius:12px; background:#111; color:#fff; }
+.jf-row span.lo { background:none; color:#111; outline:2px dashed #111; outline-offset:-2px; }
+.jf-row small { font-size:10.5px; opacity:.75; font-weight:700; }
+.jf-row b { font-size:14px; font-weight:900; }
     </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem('zapip-theme')==='dark')document.documentElement.classList.add('inv')}catch(e){}</script>
@@ -534,7 +540,7 @@ input[type=checkbox]:checked::after{content:'';width:5px;height:10px;border:soli
             <div class="sec-k">How it works</div>
             <h2 class="sec-h">How your career card is picked</h2>
             <div class="grid3">
-                <div class="card tip"><i class="fa-solid fa-seedling"></i><h4>10 temperament types</h4><p>Your day stem from Korean Saju puts you in one of 10 types: Tree, Vine, Sun, Candle, Mountain, Field, Sword, Jewel, Ocean or Rain.</p></div>
+                <div class="card tip"><i class="fa-solid fa-yin-yang"></i><h4>A real Saju reading</h4><p>We build your year, month and day pillars and count the five elements. Your day stem (10 natures) plus your strongest energy (5 charts) gives one of 50 types.</p></div>
                 <div class="card tip"><i class="fa-solid fa-signature"></i><h4>Add your name</h4><p>Your name gets its own element from its letter values. We mix 3 jobs from your nature with 2 from your name, and Granny weighs in on how the two get along.</p></div>
                 <div class="card tip"><i class="fa-solid fa-share-nodes"></i><h4>Save and share</h4><p>The card is drawn right in your browser. Check your friends too and compare.</p></div>
             </div>
@@ -543,7 +549,7 @@ input[type=checkbox]:checked::after{content:'';width:5px;height:10px;border:soli
         <section class="block">
             <div class="sec-k">FAQ</div>
             <h2 class="sec-h">Frequently asked questions</h2>
-            <details><summary><span>How are the jobs picked?</span><i class="fa-solid fa-chevron-down"></i></summary><p>We find your day stem from your birthday. Each of the 10 stems has a temperament and a set of jobs that fit it. The same birthday always gets the same result.</p></details>
+            <details><summary><span>How are the jobs picked?</span><i class="fa-solid fa-chevron-down"></i></summary><p>We count the elements in your year, month and day pillars (the month branch counts double) and find your chart type from how they relate to your day stem. You get 2 jobs from your chart, 2 from your nature and 1 that fills your missing element. Birth time is not used.</p></details>
             <details><summary><span>How is my name used?</span><i class="fa-solid fa-chevron-down"></i></summary><p>Each letter gets a value (a=1 … z=26, or stroke counts for Korean). The last digit of the total picks an element. The name is optional.</p></details>
             <details><summary><span>Does it change every day?</span><i class="fa-solid fa-chevron-down"></i></summary><p>No. Unlike the daily fortune, it is based on your birthday and name, so it stays the same.</p></details>
             <details><summary><span>Is my birthday stored?</span><i class="fa-solid fa-chevron-down"></i></summary><p>Nothing is sent to a server. If you turned on &quot;Remember on this device&quot; in the daily fortune, that birthday fills in automatically.</p></details>
@@ -553,7 +559,7 @@ input[type=checkbox]:checked::after{content:'';width:5px;height:10px;border:soli
     </main>
 
     <footer class="zf"><div class="zw"><span>© 2026 ZAPPYING</span><a href="https://zappying.com/privacy.html">Privacy Policy</a></div></footer>
-    <script src="../../luck.js?v=10"></script>
+    <script src="../../luck.js?v=12"></script>
 <script>function toggleTheme(){var r=document.documentElement,d=!r.classList.contains('inv');r.classList.toggle('inv',d);try{localStorage.setItem('zapip-theme',d?'dark':'light')}catch(e){}}function applyThemeIcon(){}</script>
 </body>
 </html>

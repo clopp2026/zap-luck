@@ -846,8 +846,8 @@
         { t: 'THE OCEAN', k: '임수 · 바다형', type: '어디든 흘러가는 넓은 바다', desc: '스케일이 크고 자유로운 걸 좋아하고 어디서든 적응한다. 한곳에 묶여 있으면 몸이 근질거린다. 세상이 니 놀이터다.', jobs: [['무역 · 해외영업', '외국 나가는 게 신난다'], ['여행업', '가만히 못 있는다'], ['투자자', '큰 파도를 먼저 본다'], ['물류 · 유통', '막힌 걸 흐르게 한다'], ['기자', '이야기만 보면 쫓아간다']], avoid: '칸막이 안에서 똑같은 일만 하는 자리', tip: '흘러가는 건 좋은데 떠내려가지는 마라. 가끔은 정박해라.' },
         { t: 'THE RAIN', k: '계수 · 단비형', type: '촉 좋은 조용한 단비', desc: '직감이 좋고 조용하고 속이 깊다. 말 안 해도 마음을 알아채고 창작하는 재주가 있다. 혼자 파고드는 일에서 빛난다.', jobs: [['심리상담사', '사람 마음을 읽는다'], ['작가 · 작곡가', '감정이 작품이 된다'], ['데이터 분석가', '숨은 패턴을 찾아낸다'], ['약사', '차분하고 꼼꼼하다'], ['연구원', '조용히 깊게 파는 게 좋다']], avoid: '밀어붙여야 하는 시끄러운 영업', tip: '남 기분까지 다 흡수하지 마라. 가끔은 말려라.' }
     ];
-    const JL = EN ? { fromB: 'birthday', fromN: 'name', x: (a, b) => a + ' × name: ' + b, brand: 'ZAPPYING · CAREER', top: 'BEST FITS', avoid: 'Not for you', granny: 'Granny says', err: 'Enter your birthday', file: 'zap-career-card', shareT: 'My career card', shareX: 'Find yours at ZAP LUCK' }
-        : { fromB: '기질', fromN: '이름', x: (a, b) => a + ' × 이름 ' + b, brand: 'ZAPPYING · 천직 카드', top: '찰떡 직업', avoid: '안 맞는 일', granny: '할매 왈', err: '생년월일을 골라 주세요', file: 'zap-job-card', shareT: '내 천직 카드', shareX: 'ZAP LUCK에서 내 천직도 봐 보세요' };
+    const JL = EN ? { tags: { g: 'chart', d: 'nature', n: 'name', f: 'fill-in' }, five: 'Elements', fromB: 'birthday', fromN: 'name', x: (a, b) => a + ' × name: ' + b, brand: 'ZAPPYING · CAREER', top: 'BEST FITS', avoid: 'Not for you', granny: 'Granny says', err: 'Enter your birthday', file: 'zap-career-card', shareT: 'My career card', shareX: 'Find yours at ZAP LUCK' }
+        : { tags: { g: '그릇', d: '기질', n: '이름', f: '보완' }, five: '오행', fromB: '기질', fromN: '이름', x: (a, b) => a + ' × 이름 ' + b, brand: 'ZAPPYING · 천직 카드', top: '찰떡 직업', avoid: '안 맞는 일', granny: '할매 왈', err: '생년월일을 골라 주세요', file: 'zap-job-card', shareT: '내 천직 카드', shareX: 'ZAP LUCK에서 내 천직도 봐 보세요' };
     const REL = EN ? {
         same: 'Double the stubborn. Dig one well and you will strike gold.',
         boost: 'Your name pushes your nature forward. Lucky combo, kiddo.',
@@ -886,15 +886,80 @@
         for (let i = a.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; const k = h % (i + 1); [a[i], a[k]] = [a[k], a[i]]; }
         return a;
     }
-    function combo(sb, sn, name) {
-        const j = JOBS[sb];
-        if (sn < 0) return { j, list: j.jobs.map(x => [x[0], x[1], 0]), k: j.k, tip: j.tip };
-        const h = hash(name.replace(/\s/g, '').toLowerCase() + '|' + sb);
-        const n = JOBS[sn === sb ? sb ^ 1 : sn];
-        const mine = shuffled(j.jobs, h).slice(0, 3).map(x => [x[0], x[1], 0]);
-        const theirs = shuffled(n.jobs.filter(x => !j.jobs.some(y => y[0] === x[0])), h ^ 0x9e3779b9).slice(0, 2).map(x => [x[0], x[1], 1]);
-        const list = shuffled(mine.concat(theirs), h >>> 7);
-        return { j, n, list, k: JL.x(shortK(j), shortK(JOBS[sn])), tip: REL[relation(sb, sn)] };
+    function combo(bd, sb, sn, name) {
+        const j = JOBS[sb], R = reading(bd), G = GY[R.gy];
+        const h = hash((name || '').replace(/\s/g, '').toLowerCase() + '|' + ymd(bd));
+        const g2 = shuffled(G.jobs, h).slice(0, 2).map(x => [x[0], x[1], 'g']);
+        let dm = shuffled(j.jobs, h ^ 0x9e3779b9).filter(x => !g2.some(y => y[0] === x[0])).slice(0, 2).map(x => [x[0], x[1], 'd']);
+        let n = null;
+        if (sn >= 0) {
+            n = JOBS[sn === sb ? sb ^ 1 : sn];
+            const nx = shuffled(n.jobs, h >>> 5).find(x => !g2.concat(dm).some(y => y[0] === x[0]));
+            if (nx) dm[1] = [nx[0], nx[1], 'n'];
+        }
+        const f = FILL[R.weak][h % 3];
+        const list = [g2[0], dm[0], g2[1], dm[1], [f[0], f[1], 'f']];
+        const head = EN ? 'The ' + G.adj + ' ' + shortK(j).replace(/^The /, '') : G.adj + ' ' + shortK(j);
+        let tip = FILL_T(EL_N[R.weak], R.zero);
+        if (n) tip = REL[relation(sb, sn)];
+        return { j, n, R, G, list, head, k: n ? JL.x(G.name, shortK(JOBS[sn])) : G.name, tip, fill: FILL_T(EL_N[R.weak], R.zero) };
+    }
+    /* --- 사주 원국 · 오행 · 격 --- */
+    const GAN_H = '甲乙丙丁戊己庚辛壬癸', ZHI_H = '子丑寅卯辰巳午未申酉戌亥';
+    const BR_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+    const EL_H = '木火土金水';
+    const EL_N = EN ? ['Wood', 'Fire', 'Earth', 'Metal', 'Water'] : ['나무', '불', '흙', '쇠', '물'];
+    const TERM = [6, 4, 6, 5, 6, 6, 7, 8, 8, 8, 7, 7];
+    function pillars(bd) {
+        const y0 = bd.getFullYear(), m = bd.getMonth() + 1, d = bd.getDate();
+        const y = (m < 2 || (m === 2 && d < 4)) ? y0 - 1 : y0;
+        const ys = ((y - 4) % 10 + 10) % 10, yb = ((y - 4) % 12 + 12) % 12;
+        const mb = d >= TERM[m - 1] ? m % 12 : (m + 11) % 12;
+        const ms = ((ys % 5) * 2 + 2 + (mb - 2 + 12) % 12) % 10;
+        const dg = dayGZ(bd);
+        return { y: [ys, yb], m: [ms, mb], d: [dg.s, dg.b] };
+    }
+    const GY = EN ? {
+        self: { adj: 'Lone-wolf', name: 'The Lone Wolf chart', line: 'Working under someone makes you sick. Open your own shop.', jobs: [['Small business owner', 'your own boss, your own rules'], ['Freelancer', 'nobody tells you what to do'], ['Startup founder', 'you bet on yourself'], ['Sales ace', 'you win on guts'], ['Pro athlete · Coach', 'competition fuels you'], ['Consultant', 'people pay for your judgment']] },
+        out: { adj: 'Creative', name: 'The Born Creator chart', line: 'You eat with your mouth and your hands. Show it off.', jobs: [['Content creator', 'you turn ideas into views'], ['Writer', 'words pour out of you'], ['Designer', 'you make things look good'], ['Chef', 'your hands make magic'], ['Instructor', 'you explain like no one else'], ['Actor · Performer', 'you were made for the stage'], ['Songwriter', 'feelings become melodies']] },
+        money: { adj: 'Money-minded', name: 'The Money Nose chart', line: 'You can smell where money comes in. Watch where it leaks out too.', jobs: [['Business owner', 'you see profit everywhere'], ['Investor', 'you know when to buy'], ['Trader · Import-export', 'you move goods and cash'], ['Real estate agent', 'you smell a good deal'], ['Online store owner', 'you sell while you sleep'], ['Accountant', 'money never slips past you']] },
+        rank: { adj: 'Born-leader', name: 'The Title Holder chart', line: 'You grow big inside an organization. Get a title and you will fly.', jobs: [['Civil servant', 'the system rewards you'], ['Corporate manager', 'you climb ladders fast'], ['Police · Military officer', 'rank suits you'], ['Judge · Lawyer', 'rules are your playground'], ['Doctor', 'respect and responsibility'], ['HR manager', 'you keep the ranks in order']] },
+        study: { adj: 'Scholarly', name: 'The Scholar chart', line: 'What you learn is your capital. Get one more certificate.', jobs: [['Professor', 'you were born to study'], ['Researcher', 'you dig deep'], ['Teacher', 'you pass knowledge on'], ['Pharmacist', 'knowledge you can count on'], ['Translator', 'you live between languages'], ['Data analyst', 'you read what numbers say'], ['Librarian · Archivist', 'books are your home']] }
+    } : {
+        self: { adj: '제 갈 길 가는', name: '독불장군 사주', line: '남 밑에 있으면 병 난다. 니 가게 차려라.', jobs: [['자영업 사장', '내 가게, 내 규칙이다'], ['프리랜서', '아무도 니한테 이래라저래라 못 한다'], ['스타트업 창업', '니한테 거는 팔자다'], ['영업왕', '깡으로 이긴다'], ['운동선수 · 코치', '승부가 밥이다'], ['컨설턴트', '니 판단에 돈을 낸다']] },
+        out: { adj: '재주 많은', name: '재주꾼 사주', line: '입이랑 손재주로 먹고산다. 숨기지 말고 떠벌려라.', jobs: [['유튜버 · 크리에이터', '아이디어가 조회수가 된다'], ['작가', '글이 술술 나온다'], ['디자이너', '뭐든 예쁘게 만든다'], ['요리사', '손이 마법이다'], ['강사', '설명 하나는 끝내준다'], ['배우 · 공연가', '무대 체질이다'], ['작곡가', '감정이 멜로디가 된다']] },
+        money: { adj: '돈 냄새 맡는', name: '돈 냄새 사주', line: '돈 들어오는 길이 보인다. 근데 새는 길도 넓다, 조심해라.', jobs: [['사업가', '어디서든 돈길이 보인다'], ['투자자', '살 때 팔 때를 안다'], ['무역 · 유통', '물건이랑 돈을 굴린다'], ['부동산 중개', '좋은 매물 냄새를 맡는다'], ['쇼핑몰 운영', '자는 동안에도 판다'], ['회계사', '돈 한 푼 안 놓친다']] },
+        rank: { adj: '감투 쓰는', name: '감투 사주', line: '조직에서 클 팔자다. 직함 하나 달면 날아다닌다.', jobs: [['공무원', '시스템이 니 편이다'], ['대기업 관리자', '사다리 오르는 게 빠르다'], ['경찰 · 군 간부', '계급장이 어울린다'], ['판사 · 변호사', '규칙이 니 놀이터다'], ['의사', '존경이랑 책임을 같이 진다'], ['인사 담당자', '조직 질서를 잡는다']] },
+        study: { adj: '책 파는', name: '먹물 사주', line: '배운 게 밑천이다. 자격증 하나 더 따라.', jobs: [['교수', '공부하러 태어났다'], ['연구원', '깊게 판다'], ['교사', '아는 걸 나눠 준다'], ['약사', '믿고 맡기는 지식이다'], ['번역가', '말과 말 사이에 산다'], ['데이터 분석가', '숫자가 하는 말을 읽는다'], ['사서 · 기록 관리', '책이 집이다']] }
+    };
+    const GY_KEYS = ['self', 'out', 'money', 'rank', 'study'];
+    const FILL = EN ? [
+        [['Education · Publishing', 'wood energy that grows things'], ['Gardening · Florist', 'living green things'], ['Fashion · Textiles', 'wood rules fabric']],
+        [['Broadcasting · Media', 'fire is light and attention'], ['IT · Electronics', 'fire runs on power'], ['Beauty · Cosmetics', 'fire makes things shine']],
+        [['Real estate · Construction', 'earth is land itself'], ['Agriculture · Food', 'earth feeds people'], ['Brokerage · Mediation', 'earth sits in the middle']],
+        [['Finance · Banking', 'metal is money'], ['Machinery · Engineering', 'metal is steel'], ['Medical devices', 'metal is precision']],
+        [['Trade · Logistics', 'water flows everywhere'], ['Travel · Hospitality', 'water never stays still'], ['Beverage · Seafood', 'water itself']]
+    ] : [
+        [['교육 · 출판', '키우는 나무 기운이다'], ['원예 · 플로리스트', '살아 있는 초록이다'], ['패션 · 섬유', '옷감은 나무 기운이다']],
+        [['방송 · 미디어', '불은 빛이고 관심이다'], ['IT · 전자', '불은 전기로 돈다'], ['뷰티 · 화장품', '불은 반짝이게 한다']],
+        [['부동산 · 건축', '흙은 땅 그 자체다'], ['농업 · 식품', '흙이 사람을 먹인다'], ['중개 · 조율', '흙은 가운데 선다']],
+        [['금융 · 은행', '쇠는 돈이다'], ['기계 · 엔지니어링', '쇠는 강철이다'], ['의료기기', '쇠는 정밀함이다']],
+        [['무역 · 물류', '물은 어디든 흐른다'], ['여행 · 호텔', '물은 가만히 안 있는다'], ['음료 · 수산', '물 그 자체다']]
+    ];
+    const FILL_T = EN ? (e, z) => z ? 'Your chart has zero ' + e + '. Work with ' + e + ' and stuck things will open up.' : 'Your chart is short on ' + e + '. A job with ' + e + ' energy fills the gap.'
+        : (e, z) => z ? '니 사주엔 ' + e + ' 기운이 하나도 없다. ' + e + ' 만지는 일 하면 막힌 게 뚫린다.' : '니 사주엔 ' + e + ' 기운이 모자라다. ' + e + ' 기운 있는 일로 채워라.';
+    const STR_T = EN ? ['Your energy is strong. You push through on your own.', 'Your energy is gentle. You shine brightest with good people around you.']
+        : ['기가 센 사주다. 혼자서도 밀고 나간다.', '기가 여린 사주다. 좋은 사람 옆에 둘 때 제일 빛난다.'];
+    function reading(bd) {
+        const P = pillars(bd), D = P.d[0] >> 1, cnt = [0, 0, 0, 0, 0];
+        [[P.y[0], 1], [P.m[0], 1], [P.d[0], 1]].forEach(([s, w]) => cnt[s >> 1] += w);
+        [[P.y[1], 1], [P.m[1], 2], [P.d[1], 1]].forEach(([b, w]) => cnt[BR_EL[b]] += w);
+        const grp = [0, 0, 0, 0, 0];
+        cnt.forEach((c, e) => grp[(e - D + 5) % 5] += c - (e === D ? 1 : 0));
+        let g = 0; for (let i = 1; i < 5; i++) if (grp[i] > grp[g] || (grp[i] === grp[g] && (BR_EL[P.m[1]] - D + 5) % 5 === i)) g = i;
+        let weak = 0; for (let i = 1; i < 5; i++) if (cnt[i] < cnt[weak]) weak = i;
+        const strong = grp[0] + grp[4] + 1 >= 4 || g === 0;
+        return { P, cnt, gy: GY_KEYS[g], weak, zero: cnt[weak] === 0, strong };
     }
     const jobURL = k => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">${JOB_ART[k]}</svg>`);
 
@@ -909,8 +974,7 @@
         ctx.fillStyle = '#111'; ctx.textAlign = 'left';
         ctx.font = '900 92px ' + FF; ctx.fillText(j.t, 76, 768);
         ctx.font = '800 36px ' + FF; ctx.fillStyle = '#555'; ctx.fillText(r.k, 80, 820, W - 160);
-        ctx.fillStyle = '#111'; ctx.font = '800 40px ' + FF;
-        wrap(ctx, j.type, W - 160, 2).forEach((l, i) => ctx.fillText(l, 80, 890 + i * 54));
+        ctx.fillStyle = '#111'; ctx.font = '900 44px ' + FF; ctx.fillText(r.head, 80, 892, W - 160);
         ctx.fillRect(80, 960, W - 160, 4);
         ctx.font = '900 30px ' + FF; ctx.fillText(JL.top, 80, 1018);
         r.list.slice(0, 3).forEach((x, i) => {
@@ -920,7 +984,14 @@
             ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.font = '900 44px ' + FF;
             let t = x[0]; while (ctx.measureText(t).width > W - 260 && t.length > 2) t = t.slice(0, -1); ctx.fillText(t, 170, y - 2);
         });
-        ctx.font = '700 30px ' + FF; ctx.fillStyle = '#555'; ctx.fillText(JL.avoid + ': ' + j.avoid, 80, 1340, W - 160);
+        ctx.font = '900 30px ' + FF; ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.fillText(JL.five, 80, 1316);
+        const x0 = Math.max(230, 80 + ctx.measureText(JL.five).width + 24), cw = (W - 80 - x0 - 4 * 14) / 5;
+        r.R.cnt.forEach((c, i) => {
+            const x = x0 + i * (cw + 14), y = 1270, on = i === r.R.weak;
+            ctx.save(); rr(ctx, x, y, cw, 66, 20); if (on) { ctx.lineWidth = 5; ctx.strokeStyle = '#111'; ctx.setLineDash([10, 8]); ctx.stroke(); } else { ctx.fillStyle = '#111'; ctx.fill(); } ctx.restore();
+            ctx.fillStyle = on ? '#111' : '#fff'; ctx.font = '900 34px ' + FF; ctx.textAlign = 'center'; ctx.fillText(EL_H[i] + ' ' + c, x + cw / 2, y + 46);
+        });
+        ctx.textAlign = 'left';
         ctx.save(); rr(ctx, 70, 1380, W - 140, 150, 34); ctx.fillStyle = '#111'; ctx.fill(); ctx.clip(); ctx.fillStyle = grainPattern(ctx); ctx.fillRect(70, 1380, W - 140, 150); ctx.restore();
         ctx.fillStyle = '#fff'; ctx.font = '700 26px ' + FF; ctx.fillText(JL.granny, 110, 1428);
         ctx.font = '800 34px ' + FF; wrap(ctx, r.tip, W - 220, 2).forEach((l, i) => ctx.fillText(l, 110, 1478 + i * 44));
@@ -945,16 +1016,19 @@
             const valid = bd && bd <= today();
             $('l-save').disabled = $('l-share').disabled = !valid; $('l-hint').hidden = !valid;
             if (!valid) { cur = null; await drawBack(cv); return; }
-            const s = dayGZ(bd).s, r = combo(s, nameIdx(nm.value), nm.value), j = r.j;
+            const s = dayGZ(bd).s, r = combo(bd, s, nameIdx(nm.value), nm.value), j = r.j;
             cur = r;
             await drawJob(cv, r, EL_OF[s]);
             flip.classList.remove('deal'); void flip.offsetWidth; flip.classList.add('deal');
-            $('j-bname').textContent = j.t + ' · ' + r.k;
-            $('j-head').textContent = j.type;
-            $('j-desc').textContent = j.desc + (r.n ? ' ' + (EN ? 'Your name adds ' + r.n.t + ': ' : '이름엔 ' + shortK(r.n) + ' 기운이 있다. ') + r.n.type + (EN ? '.' : '.') : '');
-            $('j-list').innerHTML = r.list.map((x, i) => '<div class="dm"><div class="dm-h"><b>' + (i + 1) + '. ' + esc(x[0]) + '</b>' + (r.n ? '<span class="st">' + (x[2] ? JL.fromN : JL.fromB) + '</span>' : '') + '</div><p>' + esc(x[1]) + '</p></div>').join('');
+            $('j-bname').textContent = j.t + ' · ' + r.head;
+            $('j-head').textContent = r.k;
+            const P = r.R.P, PL = EN ? ['Year', 'Month', 'Day'] : ['년', '월', '일'];
+            let fv = $('j-five'); if (!fv) { fv = document.createElement('div'); fv.id = 'j-five'; fv.className = 'jfive'; $('j-list').before(fv); }
+            fv.innerHTML = '<div class="jf-row">' + [P.y, P.m, P.d].map((p, i) => '<span><small>' + PL[i] + '</small><b>' + GAN_H[p[0]] + ZHI_H[p[1]] + '</b></span>').join('') + '</div><div class="jf-row">' + r.R.cnt.map((c, i) => '<span class="' + (i === r.R.weak ? 'lo' : '') + '"><small>' + EL_N[i] + '</small><b>' + EL_H[i] + ' ' + c + '</b></span>').join('') + '</div>';
+            $('j-desc').textContent = r.G.line + ' ' + STR_T[r.R.strong ? 0 : 1] + ' ' + j.desc + (r.n ? ' ' + (EN ? 'Your name adds ' + r.n.t + ': ' : '이름엔 ' + shortK(r.n) + ' 기운이 있다. ') + r.n.type + (EN ? '.' : '.') : '');
+            $('j-list').innerHTML = r.list.map((x, i) => '<div class="dm"><div class="dm-h"><b>' + (i + 1) + '. ' + esc(x[0]) + '</b>' + '<span class="st">' + JL.tags[x[2]] + '</span>' + '</div><p>' + esc(x[1]) + '</p></div>').join('');
             $('j-avoid').textContent = JL.avoid + ': ' + j.avoid;
-            $('j-tip').textContent = JL.granny + ': ' + r.tip + (r.n ? ' ' + j.tip : '');
+            $('j-tip').textContent = JL.granny + ': ' + r.fill + (r.n ? ' ' + r.tip : '') + ' ' + j.tip;
         }
         function turn() { if (!cur) return; flip.classList.remove('deal'); flip.classList.toggle('back'); $('l-out').scrollTop = 0; }
         flip.addEventListener('click', turn);
