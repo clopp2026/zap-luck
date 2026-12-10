@@ -15,13 +15,6 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/match/"/>
   </url>
   <url>
-    <loc>https://luck.zappying.com/job/</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>daily</changefreq>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/job/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/job/"/>
-  </url>
-  <url>
     <loc>https://luck.zappying.com/en/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>daily</changefreq>
@@ -34,12 +27,5 @@
     <changefreq>daily</changefreq>
     <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/match/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/match/"/>
-  </url>
-  <url>
-    <loc>https://luck.zappying.com/en/job/</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>daily</changefreq>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://luck.zappying.com/job/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://luck.zappying.com/en/job/"/>
   </url>
 </urlset>
